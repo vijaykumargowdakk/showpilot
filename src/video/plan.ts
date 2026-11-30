@@ -11,7 +11,7 @@ import { FPS, geometryFor, type Geometry, type Layout } from './geometry';
 import { cleanText, estimateCaptions, type Caption } from './subtitles';
 
 type Voice = Record<string, { file: string; duration: number; captions: Caption[] }>;
-type Timeline = { title: string; duration: number; viewport?: { width: number; height: number }; shots: { t: number; file: string }[]; events: (TimelineEvent & { id?: string; keys?: string[]; text?: string })[] };
+export type Timeline = { title: string; duration: number; viewport?: { width: number; height: number }; shots: { t: number; file: string }[]; events: (TimelineEvent & { id?: string; keys?: string[]; text?: string })[] };
 
 export type CursorKind = 0 | 1; // 0 arrow, 1 grab
 export type ChapterPlan = {
@@ -141,16 +141,24 @@ function phrasesOf(captions: Caption[], offset: number, duration: number) {
   return phrases;
 }
 
-function loadTimeline(cut: Cut, ci: number, out: string, g: Geometry) {
+/**
+ * A chapter's recorded timeline, checked against the layout: the camera, the drawing and the thumbnail assume the
+ * layout's viewport, so a take recorded for another layout can't be used.
+ */
+export function readTimeline(cut: Cut, ci: number, out: string, g: Geometry): { tl: Timeline; dir: string } {
   const dir = path.join(out, cut.id, `ch${String(ci + 1).padStart(2, '0')}`);
   const file = path.join(dir, 'timeline.json');
   if (!existsSync(file)) throw new Error(`Chapter ${ci + 1} (${cut.chapters[ci].title}) is not recorded yet; run showpilot record ${cut.id}`);
   const tl = JSON.parse(readFileSync(file, 'utf8')) as Timeline;
-  // The camera and the drawing assume the layout's viewport, so a take recorded for another layout can't be used.
   const vp = tl.viewport;
   if (vp && (vp.width !== g.VIEW.w || vp.height !== g.VIEW.h)) {
     throw new Error(`Chapter ${ci + 1} (${cut.chapters[ci].title}) was recorded at ${vp.width}×${vp.height}, not for the ${g.layout} layout (${g.VIEW.w}×${g.VIEW.h}); run showpilot record ${cut.id} again`);
   }
+  return { tl, dir };
+}
+
+function loadTimeline(cut: Cut, ci: number, out: string, g: Geometry) {
+  const { tl, dir } = readTimeline(cut, ci, out, g);
   return { tl, frames: path.relative(out, path.join(dir, 'frames')).replaceAll('\\', '/') };
 }
 
