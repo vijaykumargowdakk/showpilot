@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Cut } from './recorder/script';
-import type { Layout } from './video/geometry';
+import { LAYOUTS, type Layout } from './video/geometry';
 import { PROJECT } from './paths.mjs';
 
 export type VoiceMix = Record<string, number>;
@@ -63,6 +63,29 @@ export type Music = { file: string; volume: number };
 
 export const defineConfig = (c: Config): Config => c;
 
+export const SIZES = ['1080p', '4k'] as const;
+
+const options = (list: readonly string[]) => list.map((v) => `'${v}'`).join(', ').replace(/, ([^,]*)$/, ' or $1');
+
+/**
+ * Values the config's types allow but nothing checks at run time (the config isn't type-checked when it runs), each
+ * as a sentence that says what to write instead. Empty when the config is fine.
+ */
+export function configProblems(c: Config): string[] {
+  const problems: string[] = [];
+  const show = (v: unknown) => (typeof v === 'string' ? `'${v}'` : JSON.stringify(v));
+  if (c.layout !== undefined && !LAYOUTS.includes(c.layout)) problems.push(`layout: ${show(c.layout)} isn't a layout; use ${options(LAYOUTS)}`);
+  if (c.size !== undefined && !SIZES.includes(c.size)) problems.push(`size: ${show(c.size)} isn't a size; use ${options(SIZES)}`);
+  if (c.app.colorScheme !== undefined && c.app.colorScheme !== 'light' && c.app.colorScheme !== 'dark') problems.push(`app.colorScheme: ${show(c.app.colorScheme)} isn't a colour scheme; use 'light' or 'dark'`);
+  const m = c.music as unknown;
+  if (m !== undefined && typeof m !== 'string') {
+    const o = m as { file?: unknown; volume?: unknown } | null;
+    if (!o || typeof o !== 'object' || typeof o.file !== 'string') problems.push(`music: give a file, e.g. music: 'assets/track.mp3' or music: { file: 'assets/track.mp3', volume: -3 }`);
+    else if (o.volume !== undefined && (typeof o.volume !== 'number' || !Number.isFinite(o.volume))) problems.push(`music.volume: ${show(o.volume)} isn't a number of dB, e.g. volume: -3`);
+  }
+  return problems;
+}
+
 export const PALETTE = { accent: '#5eead4' };
 
 let loaded: Config | undefined;
@@ -78,6 +101,8 @@ export async function loadConfig(fresh = false): Promise<Config> {
   const c = (await import(moduleUrl(file, fresh))).default as Config;
   if (!c?.app || !c.brand?.name) throw new Error(`${file} must export default defineConfig({ app, brand: { name } })`);
   if (!c.app.url && !c.app.serve) throw new Error(`${file}: set app.url, or app.serve to a folder of static files`);
+  const problems = configProblems(c);
+  if (problems.length) throw new Error(`${file}:\n${problems.map((p) => `  ${p}`).join('\n')}`);
   loaded = c;
   return c;
 }

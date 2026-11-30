@@ -107,6 +107,8 @@ The shape of the video.
 Record again after changing `layout`: a take recorded for one layout can't be rendered in another, and `render` says
 so. `size: '4k'` works with it (2160×3840).
 
+`showpilot check <cut>` prints the video's size and layout, and stops on a `layout` or `size` it doesn't know.
+
 ## Environment variables
 
 | Variable | |

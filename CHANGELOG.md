@@ -5,6 +5,7 @@ project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Fixed: a mistyped `layout` or `size` in the config (e.g. `layout: 'vertical'`, `size: '4K'`) got past `check`, then `record` crashed with a TypeError or quietly made a 1080p video. Every command now stops at once and says which value is wrong and what it may be; the same goes for `app.colorScheme` and a `music` entry without a file. `check` also prints the video's size and layout.
 - Vertical video from a desktop recording: `layout: 'vertical-desktop'` records the app at desktop size and renders 1080×1920 showing a slice of the window that follows the action, staying where the last action was between actions. Any app and any cut work unchanged.
 - Vertical video: `layout: 'vertical-phone'` records the app at a phone's size, so it shows its mobile layout, and renders 1080×1920 in a phone-shaped frame for Shorts, Reels and TikTok. Scenes stack for the tall frame. Rendering a take recorded for another layout now stops with a message to record again. The example app has a mobile layout.
 - 4K: `size: '4k'` in the config records the app at twice the pixel density and renders 3840×2160, so text stays sharp. `render --4k` on a 1080p recording now says its text is only scaled up.
