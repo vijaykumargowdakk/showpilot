@@ -5,6 +5,7 @@ import path from 'node:path';
 import { loadConfig, loadCut, musicOf } from '../config';
 import { formatLength, readBrief } from '../guide/brief';
 import { PROJECT } from '../paths.mjs';
+import { geometryFor } from '../video/geometry';
 import { lineSeconds, narratedLines } from '../recorder/script';
 
 const config = await loadConfig();
@@ -13,9 +14,11 @@ const problems: string[] = [];
 
 console.log(`${cut.title} (${cut.id})${cut.silent ? ', silent: paced for reading, with an .srt' : ''}`);
 const music = musicOf(config);
+const { OUT, layout } = geometryFor(config.layout);
+const k = config.size === '4k' ? 2 : 1;
 console.log(
   `App: ${config.app.serve ? `serves ${config.app.serve}` : config.app.url}   Brand: ${config.brand.name}` +
-    `${music ? `   Music: ${path.relative(PROJECT, music.file)}` : ''}\n`,
+    `   Video: ${OUT.w * k}×${OUT.h * k}, ${layout}${music ? `   Music: ${path.relative(PROJECT, music.file)}` : ''}\n`,
 );
 let total = 0;
 cut.chapters.forEach((c, i) => {
