@@ -2,7 +2,7 @@ import { Composition, getRemotionEnvironment, staticFile, watchStaticFile } from
 import { FPS, geometryFor, LANDSCAPE } from '../geometry';
 import type { RenderPlan } from '../plan';
 import { CutVideo } from './CutVideo';
-import { THUMB, Thumbnail, type ThumbnailProps } from './Thumbnail';
+import { THUMB, THUMB_TALL, Thumbnail, ThumbnailTall, type ThumbnailProps } from './Thumbnail';
 
 /** `clean` leaves out the captions (the render is also muted), for a version without narration. */
 export type CutProps = { cut: string; plan?: RenderPlan; clean?: boolean };
@@ -21,6 +21,7 @@ export function Root() {
   return (
     <>
       <Composition id="Thumbnail" component={Thumbnail} width={THUMB.w} height={THUMB.h} fps={FPS} durationInFrames={1} defaultProps={SAMPLE_THUMBNAIL} />
+      <Composition id="ThumbnailTall" component={ThumbnailTall} width={THUMB_TALL.w} height={THUMB_TALL.h} fps={FPS} durationInFrames={1} defaultProps={SAMPLE_THUMBNAIL} />
       <Composition
         id="Cut"
         component={CutVideo}

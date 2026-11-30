@@ -115,3 +115,10 @@ editing it between videos. Recordings are already kept per cut and planning alre
 another layout, so the cut's `layout` and `size` win over the config's, and one helper (`videoOf`) decides for every
 command. The shape is a question in `showpilot new`, kept in the brief, so `showpilot script` and AI assistants write it
 into the cut. Maintainer's input: asked for more issues to be found and worked on (#44).
+
+**2026-11-30: A thumbnail crop that doesn't fit the recording shows the whole screen.** With a layout per cut, a crop
+written for a desktop take (1920×1080) can meet a phone take (430×770), where most of it is off the screen. Trimming
+it to the edge kept a strip that started mid-screen and cut words off, so a crop that reaches past any edge is treated
+as written for another recording, and the thumbnail shows the whole screen, with a message. Vertical cuts get a 1080×1920
+cover, as Shorts and Reels show one; landscape thumbnails are unchanged. Maintainer's input: #45, from the issues found
+after #2.
