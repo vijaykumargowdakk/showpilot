@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Config, configProblems } from './config';
+import { type Config, configProblems, videoOf, videoProblems } from './config';
 
 const base: Config = { app: { url: 'http://localhost:5173' }, brand: { name: 'Taskly' } };
 const problems = (extra: object) => configProblems({ ...base, ...extra } as Config);
@@ -21,6 +21,14 @@ describe('configProblems', () => {
     expect(problems({ music: { volume: -3 } })[0]).toMatch(/^music: give a file/);
     expect(problems({ music: 3 })[0]).toMatch(/^music: give a file/);
     expect(problems({ music: { file: 'a.mp3', volume: 'quiet' } })).toEqual(["music.volume: 'quiet' isn't a number of dB, e.g. volume: -3"]);
+  });
+
+  it("takes a cut's layout and size over the config's", () => {
+    expect(videoOf({})).toEqual({ layout: 'landscape', size: '1080p' });
+    expect(videoOf({ layout: 'vertical-desktop', size: '4k' })).toEqual({ layout: 'vertical-desktop', size: '4k' });
+    expect(videoOf({ layout: 'vertical-desktop', size: '4k' }, { layout: 'landscape' })).toEqual({ layout: 'landscape', size: '4k' });
+    expect(videoOf({}, { layout: 'vertical-phone', size: '4k' })).toEqual({ layout: 'vertical-phone', size: '4k' });
+    expect(videoProblems({ layout: 'vertical' })).toHaveLength(1);
   });
 
   it('lists every problem at once', () => {

@@ -55,6 +55,8 @@ describe('script.md', () => {
     expect(src).toContain(`do: actions["tick \\"Write the launch post\\" · focus the progress panel"]`);
     expect(src).toContain(`beat({ say: "Nothing happens on screen here.", camera: 'wide' }),`);
     expect(src).toContain(`web("The code", "https://github.com/acme/taskly", [`);
+    expect(src).not.toContain('layout');
+    expect(cutSource('tour', parseScript(md), { silent: true, chapterTitles: false, layout: 'vertical-desktop' })).toContain(`chapterTitles: false,\n  layout: "vertical-desktop",\n`);
   });
 
   it('adds stubs only for new notes, keeps what is written, and lists actions no note uses', () => {

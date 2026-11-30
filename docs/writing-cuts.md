@@ -17,6 +17,8 @@ export default cut({
   title: 'Taskly: a quick tour',
   silent: false,           // true: no voice, paced for reading, with an .srt
   chapterTitles: false,    // true: a numbered title at the start of each recorded chapter
+  layout: 'vertical-phone', // optional: this video's shape, instead of the config's (see configuration)
+  size: '4k',              // optional: this video's size, instead of the config's
   chapters: [ /* … */ ],
   thumbnail: { /* … */ },  // optional, for `showpilot thumbnail`
 });

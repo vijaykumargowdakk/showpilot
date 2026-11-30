@@ -10,6 +10,7 @@
 // `showpilot script` writes cuts/<id>.ts from it (regenerated every time) and adds a stub per `do:` note to
 // cuts/<id>.actions.ts, the hand-written part, which it never changes. Notes are the keys, so editing the narration
 // keeps every action.
+import type { Layout } from '../video/geometry';
 
 export type ScriptLine = { say: string; notes: string[] };
 export type ScriptChapter = { title: string; kind: 'app' | 'web' | 'scene'; scene?: 'kinetic' | 'badges' | 'cta'; url?: string; lines: ScriptLine[] };
@@ -65,7 +66,7 @@ export function parseScript(md: string): Script {
 /** The key an action is stored under: the note itself (several notes on one line are joined). */
 export const actionKey = (line: ScriptLine) => line.notes.join(' · ');
 
-export function cutSource(id: string, s: Script, opts: { silent: boolean; chapterTitles: boolean }): string {
+export function cutSource(id: string, s: Script, opts: { silent: boolean; chapterTitles: boolean; layout?: Layout }): string {
   const q = (t: string) => JSON.stringify(t);
   const beatSource = (c: ScriptChapter, l: ScriptLine) => {
     if (c.kind === 'scene' || !l.notes.length) return `beat({ say: ${q(l.say)}${c.kind === 'scene' ? '' : ", camera: 'wide'"} })`;
@@ -90,7 +91,7 @@ export default cut({
   id: ${q(id)},
   title: ${q(s.title)},
   silent: ${opts.silent},
-  chapterTitles: ${opts.chapterTitles},
+  chapterTitles: ${opts.chapterTitles},${opts.layout && opts.layout !== 'landscape' ? `\n  layout: ${q(opts.layout)},` : ''}
   chapters: [
 ${chapters.join('\n')}
   ],

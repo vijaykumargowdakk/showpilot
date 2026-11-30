@@ -1,6 +1,7 @@
 // A video's brief (cuts/<id>.brief.md): what the video is for, how long and in what tone, who narrates it and who
 // writes the script. `showpilot new` writes it; your AI assistant, `showpilot script` and `showpilot check` read it.
 // The file is Markdown with a small front-matter block, so people can edit it by hand.
+import { LAYOUTS, type Layout } from '../video/geometry';
 
 export const TONES = {
   energetic: { energy: 1.0, speed: 1.0, line: "Hi! | This is how I'd sound, walking people through your product. || <up>Fast, bright, and full of energy!</up>" },
@@ -34,6 +35,8 @@ export type Brief = {
   narration: Narration;
   /** assistant: your AI coding assistant writes the cut; self: you write cuts/<id>.script.md; dictate: you speak it. */
   author: Author;
+  /** The video's shape: landscape (YouTube, a website), or vertical for Shorts, Reels and TikTok. */
+  layout: Layout;
   /** Free text: what the video should show and the one thing viewers should remember. */
   goals: string;
   /** Where the app's code is, when the videos live outside it (a path relative to the videos folder, or absolute). */
@@ -55,6 +58,12 @@ export function parseLength(text: string): number {
 export const formatLength = (seconds: number) =>
   seconds < 120 ? `${seconds} s` : `${Math.floor(seconds / 60)} min${seconds % 60 ? ` ${seconds % 60} s` : ''}`;
 
+const LAYOUT_SENTENCES: Record<Layout, string> = {
+  landscape: 'Landscape (16:9), for YouTube or a website.',
+  'vertical-phone': "Vertical (9:16) for Shorts, Reels and TikTok, showing the app's mobile layout in a phone (`layout: 'vertical-phone'` in the cut).",
+  'vertical-desktop': "Vertical (9:16) for Shorts, Reels and TikTok, following the action across the desktop app (`layout: 'vertical-desktop'` in the cut).",
+};
+
 export function writeBrief(b: Brief): string {
   return `---
 id: ${b.id}
@@ -64,13 +73,15 @@ audience: ${b.audience}
 length: ${b.length}
 tone: ${b.tone}
 narration: ${b.narration}
-author: ${b.author}${b.source ? `\nsource: ${b.source}` : ''}
+author: ${b.author}
+layout: ${b.layout}${b.source ? `\nsource: ${b.source}` : ''}
 ---
 
 # ${b.title}
 
 ${/^[aeiou]/.test(b.purpose) ? 'An' : 'A'} ${b.purpose} video for ${b.audience}, about ${formatLength(b.length)} long, in ${/^[aeiou]/.test(b.tone) ? 'an' : 'a'} ${b.tone} tone.
 ${{ ai: 'Narrated by the AI voice in showpilot.config.ts.', own: 'Narrated by me: render it silent, then I record myself reading the script (`showpilot align`).', silent: 'Silent, with subtitles.' }[b.narration]}
+${LAYOUT_SENTENCES[b.layout]}
 ${{ assistant: 'The script is written by my AI coding assistant (see AGENTS.md or the Showpilot skill).', self: `I write the script in cuts/${b.id}.script.md.`, dictate: `I dictate the script (\`showpilot dictate ${b.id}\`).` }[b.author]}
 
 ## What it should show
@@ -102,6 +113,7 @@ export function readBrief(text: string): Brief {
     tone: pick(fields.tone ?? 'friendly', Object.keys(TONES) as Tone[], 'tone'),
     narration: pick(fields.narration ?? 'ai', NARRATIONS, 'narration'),
     author: pick(fields.author ?? 'assistant', AUTHORS, 'author'),
+    layout: pick(fields.layout ?? 'landscape', LAYOUTS, 'layout'),
     goals,
     ...(fields.source ? { source: fields.source } : {}),
   };

@@ -9,7 +9,7 @@
 import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { loadConfig, loadCut, musicOf } from '../config';
+import { loadConfig, loadCut, musicOf, videoOf } from '../config';
 import { OUT } from '../paths.mjs';
 import { narrationSpans } from '../video/music';
 import { planCut, writePlan } from '../video/plan';
@@ -26,11 +26,11 @@ const cut = await loadCut(args.find((a, i) => !a.startsWith('--') && args[i - 1]
 const clean = flag('--clean') || !!cut.silent;
 const brand = brandFor(config);
 const music = flag('--clean') ? undefined : musicOf(config);
-console.log(`planned ${path.relative(OUT, writePlan(cut, brand, config.layout))}`);
-const plan = planCut(cut, brand, config.layout);
+console.log(`planned ${path.relative(OUT, writePlan(cut, brand, videoOf(config, cut).layout))}`);
+const plan = planCut(cut, brand, videoOf(config, cut).layout);
 
 // 4K wants a recording made at twice the density; a 1080p recording rendered at 4K is only scaled up.
-const fourK = config.size === '4k';
+const fourK = videoOf(config, cut).size === '4k';
 const scale = fourK || flag('--4k') ? 2 : 1;
 const recordedScales = readdirSync(path.join(OUT, cut.id))
   .filter((d) => /^ch\d+$/.test(d))

@@ -12,12 +12,23 @@ const brief: Brief = {
   tone: 'energetic',
   narration: 'ai',
   author: 'assistant',
+  layout: 'landscape',
   goals: '- Adding a task in one keystroke\n- The progress bar',
 };
 
 describe('briefs', () => {
   it('round-trips through the Markdown file', () => {
     expect(readBrief(writeBrief(brief))).toEqual(brief);
+    const short = { ...brief, layout: 'vertical-phone' as const };
+    expect(readBrief(writeBrief(short))).toEqual(short);
+    expect(writeBrief(short)).toContain("`layout: 'vertical-phone'` in the cut");
+  });
+
+  it('reads a brief written before layouts as landscape, and refuses an unknown layout', () => {
+    const old = writeBrief(brief).replace('layout: landscape\n', '');
+    expect(old).not.toContain('layout:');
+    expect(readBrief(old).layout).toBe('landscape');
+    expect(() => readBrief(writeBrief(brief).replace('layout: landscape', 'layout: tall'))).toThrow(/layout must be one of/);
   });
 
   it('reads lengths the way people write them', () => {

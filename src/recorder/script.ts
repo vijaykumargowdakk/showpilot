@@ -1,5 +1,6 @@
 // The shape of a video script: a cut is chapters, a chapter is beats. Each beat has a line of narration
 // (marked up for delivery, see voice/delivery.py) and the actions shown while it is spoken.
+import type { Layout } from '../video/geometry';
 import type { Studio } from './studio';
 
 export type Box = { x: number; y: number; width: number; height: number };
@@ -73,6 +74,10 @@ export type Cut = {
   /** `showpilot thumbnail`: a recorded screenshot (chapter number from 1, seconds into its take, crop in app pixels)
    *  beside a short headline; one image per headline. Lines from `accentFrom` on are drawn in the accent colour. */
   thumbnail?: { chapter: number; at: number; crop: Box; headlines: { lines: string[]; accentFrom?: number }[]; chips?: string[] };
+  /** This video's shape, instead of the config's `layout` (e.g. a vertical Short in a landscape project). */
+  layout?: Layout;
+  /** This video's size, instead of the config's `size`. */
+  size?: '1080p' | '4k';
 };
 
 export const cut = (c: Cut): Cut => c;

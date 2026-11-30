@@ -63,19 +63,34 @@ export type Music = { file: string; volume: number };
 
 export const defineConfig = (c: Config): Config => c;
 
-export const SIZES = ['1080p', '4k'] as const;
-
 const options = (list: readonly string[]) => list.map((v) => `'${v}'`).join(', ').replace(/, ([^,]*)$/, ' or $1');
+
+export const SIZES = ['1080p', '4k'] as const;
+export type Size = (typeof SIZES)[number];
+
+/** A video's shape and size: the cut's own, else the config's, else landscape 1080p. */
+export const videoOf = (config: Pick<Config, 'layout' | 'size'>, cut?: Pick<Cut, 'layout' | 'size'>): { layout: Layout; size: Size } => ({
+  layout: cut?.layout ?? config.layout ?? 'landscape',
+  size: cut?.size ?? config.size ?? '1080p',
+});
+
+/** Problems with a `layout` and `size` (from the config or a cut), each a sentence that says what to write instead. */
+export function videoProblems(v: { layout?: unknown; size?: unknown }): string[] {
+  const problems: string[] = [];
+  const show = (x: unknown) => (typeof x === 'string' ? `'${x}'` : JSON.stringify(x));
+  if (v.layout !== undefined && !LAYOUTS.includes(v.layout as Layout)) problems.push(`layout: ${show(v.layout)} isn't a layout; use ${options(LAYOUTS)}`);
+  if (v.size !== undefined && !SIZES.includes(v.size as Size)) problems.push(`size: ${show(v.size)} isn't a size; use ${options(SIZES)}`);
+  return problems;
+}
+
 
 /**
  * Values the config's types allow but nothing checks at run time (the config isn't type-checked when it runs), each
  * as a sentence that says what to write instead. Empty when the config is fine.
  */
 export function configProblems(c: Config): string[] {
-  const problems: string[] = [];
+  const problems = videoProblems(c);
   const show = (v: unknown) => (typeof v === 'string' ? `'${v}'` : JSON.stringify(v));
-  if (c.layout !== undefined && !LAYOUTS.includes(c.layout)) problems.push(`layout: ${show(c.layout)} isn't a layout; use ${options(LAYOUTS)}`);
-  if (c.size !== undefined && !SIZES.includes(c.size)) problems.push(`size: ${show(c.size)} isn't a size; use ${options(SIZES)}`);
   if (c.app.colorScheme !== undefined && c.app.colorScheme !== 'light' && c.app.colorScheme !== 'dark') problems.push(`app.colorScheme: ${show(c.app.colorScheme)} isn't a colour scheme; use 'light' or 'dark'`);
   const m = c.music as unknown;
   if (m !== undefined && typeof m !== 'string') {
@@ -114,6 +129,8 @@ export async function loadCut(id: string | undefined, fresh = false): Promise<Cu
   if (!existsSync(file)) throw new Error(`No cut named "${id}" (expected ${file})`);
   const cut = (await import(moduleUrl(file, fresh))).default as Cut;
   if (!cut?.chapters) throw new Error(`${file} must export default cut({ id, title, chapters })`);
+  const problems = videoProblems(cut);
+  if (problems.length) throw new Error(`${file}:\n${problems.map((p) => `  ${p}`).join('\n')}`);
   return cut;
 }
 

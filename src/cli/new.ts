@@ -8,6 +8,7 @@ import path from 'node:path';
 import { installAssistantGuide } from '../guide/assistant';
 import { AUTHORS, formatLength, NARRATIONS, parseLength, PURPOSES, TONES, writeBrief, type Author, type Brief, type Narration, type Purpose, type Tone } from '../guide/brief';
 import { PKG, PROJECT, PYTHON } from '../paths.mjs';
+import { LAYOUTS, type Layout } from '../video/geometry';
 import { createUi } from '../guide/ui';
 import { scriptTemplate } from '../script/markdown';
 
@@ -67,14 +68,15 @@ const length = parseLength(lengthAnswer === 'custom' ? await ask('How long? (e.g
 const tone = await choose<Tone>('tone', 'Tone', Object.keys(TONES) as Tone[], { energetic: 'Energetic: bright, fast, enthusiastic', professional: 'Professional: clear and confident', friendly: 'Friendly: warm and relaxed', calm: 'Calm: slow and reassuring', playful: 'Playful: light and cheeky' }, purpose === 'launch' ? 'energetic' : 'friendly');
 const narration = await choose<Narration>('narration', 'Who narrates it?', NARRATIONS, { ai: 'An AI voice (you pick one from samples)', own: 'Me: I record myself reading the script over the video', silent: 'Nobody: silent, with subtitles' }, length > 600 ? 'silent' : 'ai');
 const author = await choose<Author>('script', 'Who writes the script?', AUTHORS, { assistant: 'My AI coding assistant (it already knows the codebase)', self: 'Me, in a simple script file', dictate: 'Me, by talking it through (transcribed on this computer)' }, 'assistant');
+const layout = await choose<Layout>('layout', 'Shape', LAYOUTS, { landscape: 'Landscape 16:9: YouTube, a website', 'vertical-phone': "Vertical 9:16 (Shorts, Reels, TikTok): the app's mobile layout, in a phone", 'vertical-desktop': 'Vertical 9:16 (Shorts, Reels, TikTok): the desktop app, following the action' }, 'landscape');
 const goals = flag('goals') ?? (await ask('What must it show? (Enter to fill in later)', ''));
 // The product's name from the config (as written there), for the title.
 const product = /brand:\s*\{[^}]*?name:\s*(['"])(.*?)\1/s.exec(readFileSync(configFile, 'utf8'))?.[2] ?? path.basename(PROJECT);
-const brief: Brief = { id: name, title: flag('title') ?? `${product}: ${purpose}`, purpose, audience, length, tone, narration, author, ...(flag('source') ? { source: flag('source') } : {}), goals: goals.replace(/;\s*/g, '\n- ').replace(/^(?=.)/, '- ') };
+const brief: Brief = { id: name, title: flag('title') ?? `${product}: ${purpose}`, purpose, audience, length, tone, narration, author, layout, ...(flag('source') ? { source: flag('source') } : {}), goals: goals.replace(/;\s*/g, '\n- ').replace(/^(?=.)/, '- ') };
 const briefFile = path.join(PROJECT, 'cuts', `${name}.brief.md`);
 mkdirSync(path.dirname(briefFile), { recursive: true });
 writeFileSync(briefFile, writeBrief(brief));
-console.log(`\n  wrote    cuts/${name}.brief.md: a ${formatLength(length)} ${tone} ${purpose} video, ${{ ai: 'AI-narrated', own: 'narrated by you', silent: 'silent' }[narration]}`);
+console.log(`\n  wrote    cuts/${name}.brief.md: a ${formatLength(length)} ${tone} ${purpose} video, ${{ ai: 'AI-narrated', own: 'narrated by you', silent: 'silent' }[narration]}${layout === 'landscape' ? '' : `, ${layout}`}`);
 const ignore = path.join(PROJECT, '.gitignore');
 if (!existsSync(ignore) || !readFileSync(ignore, 'utf8').split(/\r?\n/).includes('out/')) appendFileSync(ignore, '\n# Showpilot recordings, narration and videos\nout/\n');
 

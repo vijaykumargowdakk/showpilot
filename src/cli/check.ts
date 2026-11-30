@@ -2,7 +2,7 @@
 // It opens no browser, so it is quick, and CI can run it to catch a broken config or cut.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { loadConfig, loadCut, musicOf } from '../config';
+import { loadConfig, loadCut, musicOf, videoOf } from '../config';
 import { formatLength, readBrief } from '../guide/brief';
 import { PROJECT } from '../paths.mjs';
 import { geometryFor } from '../video/geometry';
@@ -14,11 +14,12 @@ const problems: string[] = [];
 
 console.log(`${cut.title} (${cut.id})${cut.silent ? ', silent: paced for reading, with an .srt' : ''}`);
 const music = musicOf(config);
-const { OUT, layout } = geometryFor(config.layout);
-const k = config.size === '4k' ? 2 : 1;
+const video = videoOf(config, cut);
+const { OUT } = geometryFor(video.layout);
+const k = video.size === '4k' ? 2 : 1;
 console.log(
   `App: ${config.app.serve ? `serves ${config.app.serve}` : config.app.url}   Brand: ${config.brand.name}` +
-    `   Video: ${OUT.w * k}×${OUT.h * k}, ${layout}${music ? `   Music: ${path.relative(PROJECT, music.file)}` : ''}\n`,
+    `   Video: ${OUT.w * k}×${OUT.h * k}, ${video.layout}${music ? `   Music: ${path.relative(PROJECT, music.file)}` : ''}\n`,
 );
 let total = 0;
 cut.chapters.forEach((c, i) => {

@@ -4,7 +4,7 @@
 npx showpilot new launch
 ```
 
-`new` asks six things, then sets everything up:
+`new` asks seven things, then sets everything up:
 
 | Question | Choices |
 |---|---|
@@ -14,6 +14,7 @@ npx showpilot new launch
 | Tone | energetic, professional, friendly, calm, playful |
 | Who narrates it | an AI voice you pick from samples, **you** (you read the script over the video), or nobody (silent, with subtitles) |
 | Who writes the script | your AI coding assistant, you (a simple Markdown file), or you by talking it through |
+| Shape | landscape (YouTube, a website), or vertical for Shorts, Reels and TikTok: the app's mobile layout in a phone, or the desktop app with the camera following the action (see [`layout`](configuration.md#layout)) |
 
 It writes the answers to **`cuts/<id>.brief.md`**, the brief everything else reads. It also writes `showpilot.config.ts`
 if the project doesn't have one yet. Then it hands over:
@@ -32,7 +33,7 @@ anything not given:
 
 ```sh
 npx showpilot new launch --purpose launch --audience "small teams" --length 90s --tone energetic \
-  --narration ai --script assistant --goals "adding a task in one keystroke; the progress bar" --yes
+  --narration ai --script assistant --layout landscape --goals "adding a task in one keystroke; the progress bar" --yes
 ```
 
 ## The brief
@@ -47,6 +48,7 @@ length: 90
 tone: energetic
 narration: ai
 author: assistant
+layout: landscape
 ---
 
 # Taskly: launch
