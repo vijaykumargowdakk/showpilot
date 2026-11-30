@@ -23,8 +23,12 @@ Change the UI, run it again, and the whole video is re-shot in one command. No s
   line. Or go silent: paced for reading, with an `.srt` subtitle file for closed captions (VLC, YouTube).
 - **Scenes between the takes.** Kinetic text, badges that pop in as they are named, a closing card, and live app
   footage behind them.
+- **Landscape, 4K or vertical.** 1080p or 4K for YouTube and your site, and 9:16 for Shorts, Reels and TikTok: the
+  app's mobile layout in a phone, or the desktop app with the camera following the action. Each video picks its own.
 - **Everything else a launch needs.** Chapter titles, a YouTube chapter list, thumbnails, background music that dips
   while the narrator speaks, and dubbing narration onto a finished render without rendering it again.
+- **A preview before the render.** `showpilot studio` plays the whole cut in your browser, and picks up edits as you
+  save them.
 
 ## How it works
 

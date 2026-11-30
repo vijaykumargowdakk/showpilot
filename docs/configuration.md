@@ -107,6 +107,10 @@ The shape of the video.
 Record again after changing `layout`: a take recorded for one layout can't be rendered in another, and `render` says
 so. `size: '4k'` works with it (2160×3840).
 
+A cut can set its own `layout` and `size`, which win over the config's, so one project can make a landscape video and a
+vertical Short of the same app: `cut({ id: 'short', layout: 'vertical-phone', … })`. `showpilot new` asks for the
+shape and writes it into the brief; `showpilot script` and AI assistants put it in the cut.
+
 `showpilot check <cut>` prints the video's size and layout, and stops on a `layout` or `size` it doesn't know.
 
 ## Environment variables

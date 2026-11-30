@@ -6,7 +6,7 @@ description: Make a product demo video of this app with Showpilot (scripted reco
 # Making a video with Showpilot
 
 Showpilot turns a cut (`cuts/<id>.ts`) into a video: it drives the real app with Playwright, a planner adds the camera
-and cursor, Kokoro narrates locally, and Remotion renders 1080p60 with subtitles. You write the cut, because you can
+and cursor, Kokoro narrates locally, and Remotion renders 1080p60 (or 4K, or vertical 9:16) with subtitles. You write the cut, because you can
 read this codebase; the user decides what the video is for.
 Reference: https://github.com/vijaykumargowdakk/showpilot/tree/main/docs
 
@@ -19,12 +19,15 @@ Look for `cuts/<id>.brief.md`. If there is none, **ask the user before writing a
 - **Length:** teaser 60–90 s, short 2–3 min, demo 5–6 min, deep dive 10–15 min, or a number
 - **Tone:** energetic, professional, friendly, calm, or playful
 - **Narration:** an AI voice, their own voice (they read the script over the silent video), or silent with subtitles
+- **Shape:** landscape (YouTube, a website), or vertical for Shorts, Reels and TikTok: `vertical-phone` (the app's
+  mobile layout, in a phone; only if the app has a usable mobile layout) or `vertical-desktop` (the desktop app, the
+  camera following the action)
 - **Voice** (AI narration only): offer `npx showpilot voices`, which plays samples and writes their pick into the config
 - **What it must show,** and the one thing viewers should remember
 
 If the brief has a `source:` line, that folder holds the app's code (the videos live outside it, so read the code there).
 
-Then write it down with `npx showpilot new <id> --purpose … --audience "…" --length 90s --tone … --narration ai|own|silent --script assistant --goals "…" --yes`.
+Then write it down with `npx showpilot new <id> --purpose … --audience "…" --length 90s --tone … --narration ai|own|silent --script assistant --layout landscape|vertical-phone|vertical-desktop --goals "…" --yes`.
 That creates the brief, and `showpilot.config.ts` if it's missing.
 
 If the brief says `author: self` or `author: dictate`, the user owns the words: keep the narration in
@@ -111,6 +114,11 @@ export default cut({
   - `badges`: `props.badges` [{ word, title, sub }] and `tagline`
   - `cta`: `props.line`
 - **Thumbnail:** `thumbnail: { chapter, at, crop, headlines: [{ lines, accentFrom }], chips }`.
+- **Shape and size:** if the brief's `layout` isn't `landscape`, set the same `layout` in `cut({ … })`. A vertical
+  video shows less at once, so keep each beat on one area of the screen. `size: '4k'` (in the cut or the config)
+  records at twice the density for a 4K video.
+- **Music** (optional): `music: 'assets/track.mp3'` in the config, a track the user has the rights to; it dips under
+  the narration by itself.
 
 ## 6. Record, check, render
 
@@ -120,6 +128,7 @@ npx showpilot voice <id>        # AI narration: before recording, so takes are p
 npx showpilot record <id>       # --chapter N to re-shoot one chapter
 npx showpilot frames <id> 2:0 2:1 3:0   # look at the screen at the end of those beats
 npx showpilot render <id> --still 300,1200
+npx showpilot studio <id>       # optional: play the whole cut in the browser before rendering
 npx showpilot render <id>       # out/<id>/<id>.mp4, .srt, script, chapters
 npx showpilot thumbnail <id>
 ```

@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { copyFileSync, readFileSync, watch } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { loadConfig, loadCut, musicOf, type Config } from '../config';
+import { loadConfig, loadCut, musicOf, videoOf, type Config } from '../config';
 import { OUT, PKG, PROJECT } from '../paths.mjs';
 import type { Cut } from '../recorder/script';
 import { writePlan } from '../video/plan';
@@ -27,7 +27,7 @@ const plan = (c: Cut, config: Config) => {
     copyFileSync(music.file, path.join(OUT, src));
     preview = { src, volume: music.volume };
   }
-  return writePlan(c, brandFor(config), config.layout, preview);
+  return writePlan(c, brandFor(config), videoOf(config, c).layout, preview);
 };
 console.log(`planned ${path.relative(OUT, plan(cut, await loadConfig()))}`);
 

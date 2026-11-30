@@ -6,7 +6,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { loadConfig, loadCut, musicOf } from '../config';
+import { loadConfig, loadCut, musicOf, videoOf } from '../config';
 import { OUT, PYTHON, VOICE_DIR } from '../paths.mjs';
 import { planCut } from '../video/plan';
 import { fit, lineSlots, mapBySilence, mapByWords, snapToSpeech, voicedCues, type Span } from '../video/placement';
@@ -29,7 +29,7 @@ if (!existsSync(video)) throw new Error(`Render it first: showpilot render ${cut
 const take = path.resolve(recording);
 if (!existsSync(take)) throw new Error(`No such recording: ${take}`);
 
-const plan = planCut(cut, config.brand, config.layout);
+const plan = planCut(cut, config.brand, videoOf(config, cut).layout);
 const slots = lineSlots(cut, plan);
 
 /** Speech in the take: everything that isn't silence (ffmpeg silencedetect). */

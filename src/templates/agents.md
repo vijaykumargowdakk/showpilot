@@ -8,9 +8,10 @@ This project makes its demo videos with [Showpilot](https://github.com/vijaykuma
    - (if the brief has a `source:` line, the app's code is in that folder; read it there)
    - purpose (launch, walkthrough, tutorial, update), audience, length, and tone (energetic, professional, friendly, calm, playful)
    - narration: AI voice, their own voice, or silent with subtitles
+   - shape: landscape, or vertical for Shorts and Reels (`vertical-phone`: the app's mobile layout; `vertical-desktop`: the desktop app)
    - what it must show
 
-   Then run `npx showpilot new <id> --purpose … --length … --tone … --narration … --script assistant --yes`.
+   Then run `npx showpilot new <id> --purpose … --length … --tone … --narration … --layout … --script assistant --yes`.
    For an AI voice, have them pick one with `npx showpilot voices`.
 2. **Learn the app** from the code, and take stable selectors (roles, labels) from its e2e tests. Set `app.url` or
    `app.serve`, `app.ready` and `app.storage` in the config. Demo data must be fictional and say so.
@@ -19,6 +20,7 @@ This project makes its demo videos with [Showpilot](https://github.com/vijaykuma
    - Fit the length: about 2.6 words a second narrated, 2.2 silent, less 15% for actions. Write in the brief's tone,
      for the ear, with delivery marks: `|`, `||`, `*stress*`, `<up>…</up>`.
    - Facts only from the code and README.
+   - If the brief's `layout` isn't `landscape`, set the same `layout` in `cut({ … })`.
    - If the brief says `author: self` or `dictate`, keep the user's words in `cuts/<id>.script.md`, run
      `npx showpilot script <id>`, and only fill in `cuts/<id>.actions.ts`.
 4. **Run, in order:** `npx showpilot check <id>`, then `voice <id>` (AI voice), `record <id>`, `frames <id> …`

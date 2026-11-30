@@ -108,3 +108,10 @@ Rather than cropping a finished landscape render, `vertical-desktop` is a layout
 height, and the existing camera pans over the window and moves in on each action. Between actions the camera keeps the
 last action's position (`holdX`) instead of returning to the middle, which in a narrow frame would hide what just
 happened. Maintainer's input: asked for this after the phone layout, so both vertical styles exist.
+
+**2026-11-30: A cut can choose its own layout and size; the config sets the default.** A project often wants a
+landscape video and a vertical Short of the same app, and the layout lived only in the config, so making both meant
+editing it between videos. Recordings are already kept per cut and planning already refuses a take recorded for
+another layout, so the cut's `layout` and `size` win over the config's, and one helper (`videoOf`) decides for every
+command. The shape is a question in `showpilot new`, kept in the brief, so `showpilot script` and AI assistants write it
+into the cut. Maintainer's input: asked for more issues to be found and worked on (#44).
