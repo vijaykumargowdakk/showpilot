@@ -5,6 +5,7 @@ project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- `showpilot thumbnail` makes a 1080×1920 cover for a vertical cut: the headline on top and the screenshot below, in a phone for `vertical-phone`. A `crop` that reaches past the recording's edge (one written for the desktop, used on a phone take) shows the whole screen instead of a blank area. Landscape thumbnails are unchanged.
 - Each video can have its own shape: a cut can set `layout` and `size`, which win over the config's, so one project can make a landscape video and a vertical Short. `showpilot new` asks for the shape (`--layout`) and writes it into the brief, `showpilot script` puts it in the cut, and the AI assistant guide covers vertical video, 4K, music and `studio`. Briefs written before have no `layout:` line and stay landscape.
 - Fixed: a mistyped `layout` or `size` in the config (e.g. `layout: 'vertical'`, `size: '4K'`) got past `check`, then `record` crashed with a TypeError or quietly made a 1080p video. Every command now stops at once and says which value is wrong and what it may be; the same goes for `app.colorScheme` and a `music` entry without a file. `check` also prints the video's size and layout.
 - Vertical video from a desktop recording: `layout: 'vertical-desktop'` records the app at desktop size and renders 1080×1920 showing a slice of the window that follows the action, staying where the last action was between actions. Any app and any cut work unchanged.

@@ -122,7 +122,10 @@ thumbnail: {
 },
 ```
 
-`showpilot thumbnail <cut>` writes one 1280×720 JPEG per headline.
+`showpilot thumbnail <cut>` writes one 1280×720 JPEG per headline. For a vertical cut it writes a 1080×1920 cover
+instead (Shorts and Reels show one): the headline on top and the screenshot below it, in a phone for `vertical-phone`.
+There, a crop about as tall as it is wide fills the cover best. `crop` is in the recording's pixels (430×770 for the
+phone layout); a crop that reaches past the edge, such as one written for the desktop, shows the whole screen instead.
 
 ## Checking a take
 

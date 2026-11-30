@@ -113,7 +113,8 @@ export default cut({
   - `kinetic`: `props.highlight` words
   - `badges`: `props.badges` [{ word, title, sub }] and `tagline`
   - `cta`: `props.line`
-- **Thumbnail:** `thumbnail: { chapter, at, crop, headlines: [{ lines, accentFrom }], chips }`.
+- **Thumbnail:** `thumbnail: { chapter, at, crop, headlines: [{ lines, accentFrom }], chips }`. `crop` is in the
+  recording's pixels; for a vertical cut (a 1080×1920 cover) pick a crop about as tall as it is wide.
 - **Shape and size:** if the brief's `layout` isn't `landscape`, set the same `layout` in `cut({ … })`. A vertical
   video shows less at once, so keep each beat on one area of the screen. `size: '4k'` (in the cut or the config)
   records at twice the density for a 4K video.
