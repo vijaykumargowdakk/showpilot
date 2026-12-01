@@ -7,8 +7,9 @@ import { Background } from './Background';
 import { Callouts, Captions, Cursor, Keycaps, Ripples } from './Overlays';
 import { GeometryContext, isTall, useGeometry } from './layout';
 import { BadgesScene, CtaScene, KineticScene, SpeedBadge } from './Scenes';
+import { BeatGlow, CardsScene, CodeScene, FormatsScene, PunchScene, TerminalScene } from './Motion';
 import type { CutProps } from './Root';
-import { C, FONT, themeVars } from './theme';
+import { C, DISPLAY, FONT, themeVars } from './theme';
 
 const BrandContext = createContext<Brand>({ name: '' });
 
@@ -129,32 +130,143 @@ function SceneChapter({ plan }: { plan: ChapterPlan }) {
   return (
     <AbsoluteFill>
       {broll && plan.scene === 'kinetic' && <SideWindow plan={plan} />}
-      {broll && plan.scene !== 'kinetic' && <Backdrop plan={plan} />}
+      {broll && plan.scene !== 'kinetic' && plan.scene !== 'formats' && <Backdrop plan={plan} />}
       {plan.scene === 'kinetic' && <KineticScene plan={plan} brand={brand} side={broll} />}
       {plan.scene === 'badges' && <BadgesScene plan={plan} brand={brand} />}
       {plan.scene === 'cta' && <CtaScene plan={plan} brand={brand} />}
+      {plan.scene === 'punch' && <PunchScene plan={plan} brand={brand} />}
+      {plan.scene === 'terminal' && <TerminalScene plan={plan} brand={brand} />}
+      {plan.scene === 'code' && <CodeScene plan={plan} brand={brand} />}
+      {plan.scene === 'cards' && <CardsScene plan={plan} brand={brand} />}
+      {plan.scene === 'formats' && <FormatsScene plan={plan} brand={brand} />}
       <Narration plan={plan} />
     </AbsoluteFill>
   );
 }
 
+/** The chapter's sound effects, each from its frame (see sfx.ts). */
+function Sfx({ plan }: { plan: ChapterPlan }) {
+  return (
+    <>
+      {(plan.sfx ?? []).map((s, i) => (
+        <Sequence key={i} from={s.f} layout="none">
+          <Html5Audio src={staticFile(`_sfx/${s.kind}.wav`)} volume={s.gain} />
+        </Sequence>
+      ))}
+    </>
+  );
+}
+
+/** Motion blur along x (a whip pan) or all round, as an SVG filter: CSS blur can't go one way. */
+function BlurFilter({ id, x, y }: { id: string; x: number; y: number }) {
+  return (
+    <svg width="0" height="0" style={{ position: 'absolute' }}>
+      <filter id={id} x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation={`${x.toFixed(1)} ${y.toFixed(1)}`} />
+      </filter>
+    </svg>
+  );
+}
+
+const ease = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
+
+/**
+ * A chapter's entrance and exit: a whip pan (in from the right, out to the left, blurred sideways), a zoom through
+ * (in from large, out growing and fading), or a white flash in. The exit is the next chapter's transition, so the two
+ * read as one move across the cut.
+ */
+function Moving({ plan, next, index, children }: { plan: ChapterPlan; next?: ChapterPlan['transition']; index: number; children: React.ReactNode }) {
+  const frame = useCurrentFrame();
+  const { OUT } = useGeometry();
+  const IN = 12;
+  const OUTF = 9;
+  const enter = index === 0 ? 1 : ease(frame / IN);
+  const leave = ease((frame - (plan.frames - OUTF)) / OUTF);
+  let tx = 0;
+  let scale = 1;
+  let opacity = 1;
+  let blurX = 0;
+  let blurY = 0;
+  if (plan.transition === 'whip' && enter < 1) {
+    tx += (1 - enter) * OUT.w * 0.6;
+    blurX += (1 - enter) * 60;
+  }
+  if (plan.transition === 'zoom' && enter < 1) {
+    scale *= 1 + (1 - enter) * 0.45;
+    blurX += (1 - enter) * 22;
+    blurY += (1 - enter) * 22;
+    opacity *= Math.min(1, frame / 5);
+  }
+  if (plan.transition === 'flash' && enter < 1) scale *= 1 + (1 - enter) * 0.06;
+  if (next === 'whip' && leave > 0) {
+    tx -= leave * OUT.w * 0.6;
+    blurX += leave * 60;
+  }
+  if (next === 'zoom' && leave > 0) {
+    scale *= 1 + leave * 0.9;
+    opacity *= 1 - leave;
+    blurX += leave * 18;
+    blurY += leave * 18;
+  }
+  const id = `move-${index}`;
+  const blurred = blurX > 0.3 || blurY > 0.3;
+  const flash = plan.transition === 'flash' && index > 0 ? Math.exp(-frame / 4) : 0;
+  return (
+    <AbsoluteFill>
+      {blurred && <BlurFilter id={id} x={blurX} y={blurY} />}
+      <AbsoluteFill style={{ transform: `translateX(${tx}px) scale(${scale})`, opacity, filter: blurred ? `url(#${id})` : undefined }}>{children}</AbsoluteFill>
+      {flash > 0.01 && <AbsoluteFill style={{ background: '#fff', opacity: flash }} />}
+    </AbsoluteFill>
+  );
+}
+
+/** A recorded chapter's headline: large, top left (top centre in a tall frame), for its first few seconds. */
+function Headline({ text, frames }: { text: string; frames: number }) {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const tall = isTall(useGeometry());
+  const s = spring({ frame: frame - 6, fps, config: { damping: 16, stiffness: 140 } });
+  const out = interpolate(frame, [Math.min(frames - 10, 3.4 * fps), Math.min(frames, 3.8 * fps)], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  return (
+    <div style={{ position: 'absolute', top: tall ? 120 : 54, left: tall ? 0 : 70, right: tall ? 0 : undefined, display: 'flex', justifyContent: tall ? 'center' : 'flex-start', opacity: s * out, transform: `translateY(${(1 - s) * -30}px)` }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 22, padding: '16px 34px 16px 22px', borderRadius: 18, background: 'rgba(5,11,20,0.82)', border: `1px solid ${C.border}`, boxShadow: '0 20px 60px rgba(0,0,0,0.5)', backdropFilter: 'blur(10px)' }}>
+        <span style={{ width: 10, height: 52, borderRadius: 6, background: C.accent, boxShadow: `0 0 24px ${C.accent}` }} />
+        <span style={{ font: `800 ${tall ? 52 : 50}px ${DISPLAY}`, letterSpacing: -1.2, color: C.ink }}>{text}</span>
+      </div>
+    </div>
+  );
+}
+
 function Chapter({ plan, clean }: { plan: ChapterPlan; clean: boolean }) {
-  return plan.kind === 'scene' ? <SceneChapter plan={plan} /> : <CaptureChapter plan={plan} clean={clean} />;
+  return (
+    <>
+      {plan.kind === 'scene' ? <SceneChapter plan={plan} /> : <CaptureChapter plan={plan} clean={clean} />}
+      <Sfx plan={plan} />
+    </>
+  );
 }
 
 function CaptureChapter({ plan, clean }: { plan: ChapterPlan; clean: boolean }) {
   const frame = useCurrentFrame();
   const fadeIn = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: 'clamp' });
   const i = Math.min(frame, plan.frames - 1) * 3;
-  const [s, x, y] = plan.cam.slice(i, i + 3);
+  const [cs, cx, cy] = plan.cam.slice(i, i + 3);
   const g = useGeometry();
   const { OUT, WIN_X, WIN_Y } = g;
-  const p = toStage(g, x, y);
+  // A tilted chapter is a 3D product shot: the window floats smaller, turned away and easing towards flat, and the
+  // camera moves only part of the way in, so the window never fills the frame and the tilt stays visible.
+  const k = plan.tilt ? 0.35 : 1;
+  const s = 1 + (cs - 1) * k;
+  const wide = toStage(g, g.WIDE.x, g.WIDE.y);
+  const cam = toStage(g, cx, cy);
+  const p = { x: wide.x + (cam.x - wide.x) * k, y: wide.y + (cam.y - wide.y) * k };
   // Shadow and corner radius ease off as the window fills the frame. A phone keeps its rounded corners and bezel.
   const filled = Math.min(1, Math.max(0, (s - 1) / 0.25));
   const phone = g.layout === 'vertical-phone';
+  const tilt = plan.tilt ? plan.tilt * interpolate(frame, [0, plan.frames], [1, 0.5], { extrapolateRight: 'clamp' }) : 0;
   return (
-    <AbsoluteFill style={{ opacity: fadeIn }}>
+    <AbsoluteFill style={{ opacity: plan.transition && plan.transition !== 'cut' ? 1 : fadeIn, perspective: 2600 }}>
+      <AbsoluteFill style={{ transform: tilt ? `translateY(${OUT.h * 0.035}px) rotateY(${tilt}deg) rotateX(${tilt * 0.45}deg) scale(0.78)` : undefined, transformOrigin: '50% 50%' }}>
       <AbsoluteFill style={{ transform: `translate(${OUT.w / 2}px, ${OUT.h / 2}px) scale(${s}) translate(${-p.x}px, ${-p.y}px)`, transformOrigin: '0 0' }}>
         <AppWindow
           plan={plan}
@@ -168,6 +280,8 @@ function CaptureChapter({ plan, clean }: { plan: ChapterPlan; clean: boolean }) 
           }}
         />
       </AbsoluteFill>
+      </AbsoluteFill>
+      {plan.headline && <Headline text={plan.headline} frames={plan.frames} />}
       <Keycaps plan={plan} frame={frame} />
       {!clean && <Captions plan={plan} frame={frame} />}
       {plan.speed && <SpeedBadge speed={plan.speed} frame={frame} />}
@@ -202,11 +316,14 @@ export function CutVideo({ plan, clean = false }: CutProps) {
     <GeometryContext.Provider value={geometryFor(plan.layout)}>
     <AbsoluteFill style={{ ...themeVars(plan.brand.accent), background: C.bg0 }}>
       <Background />
+      <BeatGlow bpm={plan.tempo?.bpm} />
       <MusicPreview plan={plan} />
       <Series>
         {plan.chapters.map((c, i) => (
           <Series.Sequence key={i} durationInFrames={c.frames}>
-            <Chapter plan={c} clean={clean} />
+            <Moving plan={c} next={plan.chapters[i + 1]?.transition} index={i}>
+              <Chapter plan={c} clean={clean} />
+            </Moving>
           </Series.Sequence>
         ))}
       </Series>

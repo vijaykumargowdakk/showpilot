@@ -36,3 +36,7 @@ export function themeVars(accent = '#5eead4'): CSSProperties {
 }
 
 export const FONT = '"Segoe UI Variable Display", "Segoe UI", "SF Pro Display", -apple-system, "Inter", system-ui, sans-serif';
+/** Big, heavy type for punched words and headings. */
+export const DISPLAY = '"Inter Display", "SF Pro Display", "Segoe UI Variable Display", "Inter", -apple-system, "Segoe UI", system-ui, sans-serif';
+/** Terminals and code. */
+export const MONO = '"JetBrains Mono", "SF Mono", Menlo, Consolas, "Cascadia Mono", "DejaVu Sans Mono", monospace';

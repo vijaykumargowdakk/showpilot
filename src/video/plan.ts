@@ -9,6 +9,7 @@ import { OUT } from '../paths.mjs';
 import { beatId, beatSeconds, readSeconds, sceneTiming, tempoSeconds, voiceoverId } from '../recorder/script';
 import { spread, terminalTimeline } from './motion';
 import { FPS, geometryFor, type Geometry, type Layout } from './geometry';
+import { writeSfx } from './sfx';
 import { beatCaptions, cleanText, estimateCaptions, type Caption } from './subtitles';
 
 type Voice = Record<string, { file: string; duration: number; captions: Caption[] }>;
@@ -319,6 +320,8 @@ export function planCut(cut: Cut, brand: Brand, layout: Layout = 'landscape'): R
 
 export function writePlan(cut: Cut, brand: Brand, layout: Layout = 'landscape', music?: RenderPlan['music']): string {
   const file = path.join(OUT, cut.id, 'render.json');
-  writeFileSync(file, JSON.stringify({ ...planCut(cut, brand, layout), music }));
+  const plan = planCut(cut, brand, layout);
+  if (plan.chapters.some((c) => c.sfx?.length)) writeSfx(OUT);
+  writeFileSync(file, JSON.stringify({ ...plan, music }));
   return file;
 }

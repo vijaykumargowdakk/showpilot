@@ -1,144 +1,170 @@
-// Showpilot's own showcase (about 90 s, narrated): what it does, shown by doing it, on the example app.
-// npx showpilot voice showcase && npx showpilot record showcase && npx showpilot render showcase
-import type { Locator } from 'playwright';
-import { beat, chapter, cut, scene, web, type Box, type Studio } from 'showpilot';
-import { REPO } from '../showpilot.config';
+// Showpilot's own launch video (about 60 s, no narrator): cut to an original track at 120 BPM, with words slammed in
+// on the beat, a terminal, a code editor, the real app (examples/hello, a fictional to-do app), feature cards and the
+// formats it renders. The track is made by music/make-track.mjs; `showcase-vertical` is the same video at 9:16.
+// npx showpilot record showcase && npx showpilot render showcase
+import { beat, chapter, cut, scene, type Chapter, type Cut, type Studio } from 'showpilot';
 
+const BPM = 120;
 const task = (s: Studio, title: string) => s.page.getByRole('checkbox', { name: `Done: ${title}` });
 
-/** The part of an element that is on screen, so a tall diagram is framed where it can be seen. */
-async function onScreen(target: Locator): Promise<Box> {
-  const b = (await target.boundingBox())!;
-  const y = Math.max(60, b.y);
-  return { x: b.x, y, width: b.width, height: Math.min(1060, b.y + b.height) - y };
+/** The real app in use, behind the formats scene. */
+async function inUse(s: Studio) {
+  await s.wait(0.4);
+  await s.type(s.page.getByLabel('New task'), 'Post the launch video');
+  await s.press('Enter');
+  await s.wait(0.5);
+  await s.click(task(s, 'Write the launch post'));
+  await s.wait(0.5);
+  await s.click(s.page.getByRole('button', { name: 'Open', exact: true }));
+  await s.wait(0.6);
+  await s.click(s.page.getByRole('button', { name: 'All', exact: true }));
 }
 
-/** Behind the opening words: the app being used, in a tilted window. */
-async function broll(s: Studio) {
-  await s.wait(0.6);
-  await s.type(s.page.getByLabel('New task'), 'Make the launch video');
-  await s.press('Enter');
-  await s.wait(0.8);
-  await s.click(task(s, 'Plan the next sprint'));
-  await s.wait(0.8);
-  await s.click(s.page.getByRole('button', { name: 'Done', exact: true }));
-  // The opening runs for about 25 s, so the app keeps being used for all of it.
-  for (const [filter, task] of [['All', 'Review the pull request'], ['Open', 'Book the team lunch'], ['All', 'Write the release notes']]) {
-    await s.wait(1.2);
-    await s.click(s.page.getByRole('button', { name: filter, exact: true }));
-    await s.wait(0.8);
-    await s.type(s.page.getByLabel('New task'), task);
-    await s.press('Enter');
-  }
-  await s.wait(1);
-  await s.click(task(s, 'Write the launch post'));
-}
+// The script on screen in the code scene: a short cut, as an AI assistant would write it.
+const SCRIPT = `import { beat, chapter, cut, scene } from 'showpilot';
 
 export default cut({
-  id: 'showcase',
-  title: 'Showpilot: product videos, written instead of edited',
+  id: 'launch',
+  tempo: { bpm: 120 },
   chapters: [
-    scene(
-      'Written, not edited',
-      'kinetic',
-      [
-        beat({ say: 'This video was not recorded by hand. || And nobody edited it.' }),
-        beat({ say: "<up>It was written down,</up> | as a script. || Not by me, though. | The AI assistant I code with wrote it, | because it already knows the codebase." }),
-        beat({ say: 'Or write it yourself, | dictate it, | or read it in your own voice. || Then *Showpilot* does the rest.' }),
-      ],
-      { broll, props: { highlight: ['written', 'assistant', 'script', 'Showpilot'] } },
-    ),
-
-    chapter('It drives your real app', [
+    scene('Hook', 'punch', [beat({ say: 'Meet Taskly.', beats: 4 })]),
+    chapter('Add a task', [
       beat({
-        say: 'Showpilot opens your real app, | and drives it like a person: | smooth mouse moves, | and typing at human speed.',
-        do: async (s) => s.type(s.page.getByLabel('New task'), 'Ship the new onboarding'),
-      }),
-      beat({
-        say: 'A camera follows the action, | zooming in on every click, | and easing out when things go quiet.',
+        say: 'Type it. Press Enter.',
         do: async (s) => {
-          await s.click(task(s, 'Write the launch post'), 'Done');
-          await s.wait(0.8);
-          await s.focus(s.page.getByRole('complementary', { name: 'Progress' }), 1.6);
+          await s.type(s.page.getByLabel('New task'), 'Ship it');
+          await s.press('Enter');
+        },
+      }),
+    ]),
+  ],
+});`;
+
+export const chapters: Chapter[] = [
+  scene('Cold open', 'terminal', [beat({ beats: 12 })], {
+    props: {
+      title: 'your AI assistant',
+      lines: [
+        '> Make a 60-second launch video for Showpilot.',
+        'Reading the codebase and its tests…',
+        '✓ Wrote the script: cuts/launch.ts',
+        '$ npx showpilot make launch',
+        '✓ Recorded the real app',
+        '✓ Rendered out/launch/launch.mp4',
+      ],
+    },
+  }),
+
+  {
+    ...scene('Made itself', 'punch', [
+      beat({ say: 'This video *made itself.*', beats: 4 }),
+      beat({ say: 'No screen recorder.', beats: 3 }),
+      beat({ say: 'No timeline.', beats: 2 }),
+      beat({ say: 'No editing.', beats: 3 }),
+    ], { props: { highlight: ['made', 'itself'], strike: ['recorder', 'timeline', 'editing'] } }),
+    transition: 'flash',
+  },
+
+  {
+    ...scene('The script', 'code', [beat({ say: 'Your AI writes the *script.*', beats: 12 })], {
+      props: { title: 'cuts/launch.ts', highlight: ['AI', 'script'], lines: SCRIPT.split('\n') },
+    }),
+    transition: 'whip',
+  },
+
+  {
+    ...chapter('It drives your real app', [
+      beat({ beats: 5, do: async (s) => s.type(s.page.getByLabel('New task'), 'Record the launch video') }),
+      beat({
+        beats: 4,
+        do: async (s) => {
+          await s.press('Enter');
+          await s.wait(0.5);
+          await s.click(task(s, 'Write the launch post'));
         },
       }),
       beat({
-        say: 'Keys show up as keycaps, | and callouts point at what matters.',
+        beats: 6,
         do: async (s) => {
-          await s.click(s.page.getByLabel('New task'));
-          await s.press('Enter');
-          await s.wait(0.4);
-          await s.callout(s.page.getByRole('complementary', { name: 'Progress' }), 'Updates as you work');
+          await s.click(s.page.getByRole('button', { name: 'Open', exact: true }));
+          await s.wait(0.6);
+          await s.callout(s.page.getByRole('complementary', { name: 'Progress' }), 'Live progress');
           await s.focus(s.page.getByRole('complementary', { name: 'Progress' }), 1.5);
         },
       }),
     ]),
+    transition: 'zoom',
+    tilt: 9,
+    fit: 20,
+    headline: 'Showpilot films your real app',
+  },
 
-    scene(
-      'Everything a launch needs',
-      'badges',
-      [beat({ say: "Pick a *narrator* from samples, | in the tone you want. | *Subtitles* for every line. | And *thumbnails* and chapters, | from the same script." })],
-      {
-        props: {
-          badges: [
-            { word: 'narrator', title: 'A narrator you pick', sub: 'From samples, in your tone, on your own computer' },
-            { word: 'subtitles', title: 'Subtitles', sub: '.srt, a timed script, and chapters' },
-            { word: 'thumbnails', title: 'Thumbnails', sub: 'From any moment of the recording' },
-          ],
-          tagline: { text: 'No screen recorder · No timeline · No microphone', after: 'script' },
-        },
+  {
+    ...scene('Everything a launch needs', 'cards', [beat({ say: 'Everything a launch needs.', beats: 12 })], {
+      props: {
+        cards: [
+          { kicker: 'Camera', title: 'Zooms onto every click', sub: 'Glide cursor, keycaps, callouts' },
+          { kicker: 'Voice', title: 'A narrator on your machine', sub: 'Or your own voice, or subtitles' },
+          { kicker: 'Music', title: 'Cut to the beat', sub: 'Transitions and sound, timed to the track' },
+          { kicker: 'Script', title: 'Plain TypeScript', sub: 'Your AI writes it, you own it' },
+        ],
       },
-    ),
-
-    web('The script', `${REPO}/blob/main/examples/hello/cuts/tour.ts`, [
-      beat({
-        say: "Here's a whole video's script. | Your assistant writes it, | and you change whatever you like.",
-        camera: 'wide',
-        do: async (s) => {
-          await s.moveTo({ x: 1100, y: 600 });
-          await s.scroll(500, 2.5);
-        },
-      }),
-      beat({
-        say: 'Change your app, | run it again, | and the whole video is recorded again. || In one command.',
-        camera: 'wide',
-        do: async (s) => s.scroll(600, 3),
-      }),
-    ]),
-
-    // A codebase walkthrough, the kind of chapter a deep dive is made of: Showpilot explaining its own repository.
-    web('Your code, explained', `${REPO}/blob/main/README.md`, [
-      beat({
-        say: 'It can walk people through your codebase, too. | Here, the architecture, | straight from the README.',
-        do: async (s) => {
-          s.wide();
-          await s.scrollTo(s.page.locator('[id="user-content-how-it-works"]'), 1.6, 90);
-          await s.wait(1.2);
-          await s.focus(await onScreen(s.page.locator('[id="user-content-how-it-works"]').locator('xpath=following::section[@data-type="mermaid"][1]')), 1.5);
-        },
-      }),
-      beat({
-        say: 'Then the folders, | and the code itself, | one file at a time. || Perfect for onboarding, | or a deep dive.',
-        camera: 'wide',
-        do: async (s) => {
-          await s.goto(`${REPO}/tree/main/src`);
-          await s.wait(0.6);
-          await s.goto(`${REPO}/blob/main/src/video/camera.ts`);
-          await s.moveTo({ x: 1100, y: 650 });
-          await s.scroll(500, 2);
-        },
-      }),
-    ]),
-
-    scene('Make yours', 'cta', [beat({ say: "That's *Showpilot*. | Free, | open source, | and ready for your app. || <up>Go make something great.</up>", hold: 1.2 })], {
-      props: { line: 'Product videos, written instead of edited.' },
     }),
-  ],
+    transition: 'whip',
+  },
+
+  {
+    ...scene('Every format', 'formats', [beat({ say: 'One script. *Every format.*', beats: 12 })], {
+      broll: inUse,
+      props: {
+        highlight: ['format'],
+        formats: [
+          { shape: 'landscape', label: '16:9 · 1080p or 4K' },
+          { shape: 'vertical', label: '9:16 · Shorts, Reels' },
+        ],
+      },
+    }),
+    transition: 'zoom',
+  },
+
+  {
+    ...scene('Run it again', 'terminal', [beat({ say: 'Changed the UI? *Run it again.*', beats: 12 })], {
+      props: {
+        title: 'zsh',
+        highlight: ['again'],
+        lines: ['$ npx showpilot make launch', '✓ check    5 chapters, 60 s', '✓ record   the real app, every take', '✓ render   1080p60, subtitles, chapters', '✓ out/launch/launch.mp4'],
+      },
+    }),
+    transition: 'whip',
+  },
+
+  {
+    ...scene('Yours', 'punch', [beat({ say: 'Free.', beats: 2 }), beat({ say: 'Open source.', beats: 2 }), beat({ say: '*Yours.*', beats: 4 })], {
+      props: { highlight: ['yours'] },
+    }),
+    transition: 'flash',
+  },
+
+  {
+    ...scene('Showpilot', 'cta', [beat({ beats: 16 })], {
+      props: { line: 'Product videos that film themselves.', command: 'npx showpilot' },
+    }),
+    transition: 'zoom',
+  },
+];
+
+export const showcase: Omit<Cut, 'id' | 'chapters'> = {
+  title: 'Showpilot: product videos that film themselves',
+  silent: true,
+  tempo: { bpm: BPM },
+  sfx: true,
   thumbnail: {
-    chapter: 2,
-    at: 7,
+    chapter: 4,
+    at: 4,
     crop: { x: 40, y: 100, width: 1300, height: 700 },
     headlines: [{ lines: ['Demo videos', 'that film', 'themselves.'], accentFrom: 1 }],
-    chips: ['Auto-zoom', 'AI narrator', 'Subtitles'],
+    chips: ['Auto-zoom', 'Cut to music', '16:9 and 9:16'],
   },
-});
+};
+
+export default cut({ id: 'showcase', ...showcase, chapters });

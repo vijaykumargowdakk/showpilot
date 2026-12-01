@@ -28,6 +28,7 @@ const brand = brandFor(config);
 const music = flag('--clean') ? undefined : musicOf(config);
 console.log(`planned ${path.relative(OUT, writePlan(cut, brand, videoOf(config, cut).layout))}`);
 const plan = planCut(cut, brand, videoOf(config, cut).layout);
+const sfx = plan.chapters.some((c) => c.sfx?.length);
 
 // 4K wants a recording made at twice the density; a 1080p recording rendered at 4K is only scaled up.
 const fourK = videoOf(config, cut).size === '4k';
@@ -69,7 +70,8 @@ await withBundle(cut.id, async (serveUrl) => {
     codec: 'h264',
     crf: 17,
     audioBitrate: '320k',
-    muted: clean,
+    // A silent cut has no narration, but its sound effects (if any) are rendered, and the music goes under them.
+    muted: flag('--clean') || (clean && !sfx),
     outputLocation: rendered,
     concurrency: process.env.RENDER_CONCURRENCY ? Number(process.env.RENDER_CONCURRENCY) : '50%',
     scale,
@@ -85,7 +87,7 @@ await withBundle(cut.id, async (serveUrl) => {
   });
   if (music) {
     console.log(`mixing in ${path.basename(music.file)}`);
-    addMusic(rendered, music, plan.frames / plan.fps, narrationSpans(plan), !clean, output);
+    addMusic(rendered, music, plan.frames / plan.fps, narrationSpans(plan), !clean || sfx, output);
     rmSync(rendered);
   }
   console.log(`\n→ ${output}`);
