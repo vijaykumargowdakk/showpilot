@@ -1,0 +1,21 @@
+# Dependabot: security fixes only, all in one pull request. Routine version updates are turned off
+# (open-pull-requests-limit: 0), so Dependabot opens no other pull requests; dependencies are updated on purpose.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    # 0 turns off version updates; security updates are not affected by this limit.
+    open-pull-requests-limit: 0
+    groups:
+      # Every security fix in one pull request, which Dependabot keeps up to date until it is merged.
+      security:
+        applies-to: security-updates
+        patterns: ['*']
+    ignore:
+      # Vitest 5 needs Node 22.12 or later; CI and `engines` still include Node 20.
+      - dependency-name: vitest
+        update-types: [version-update:semver-major]
+      - dependency-name: '@vitest/*'
+        update-types: [version-update:semver-major]

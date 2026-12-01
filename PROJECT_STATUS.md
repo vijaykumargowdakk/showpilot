@@ -1,6 +1,6 @@
 # Showpilot: project status
 
-*Last updated 2026-11-30.*
+*Last updated 2026-12-01.*
 
 ## Read first
 - This file for status
@@ -36,6 +36,9 @@ node bin/showpilot.mjs record tour --project examples/hello   # then: render tou
 | M6 | Polish after M5 | Config values checked (#43, done), a layout per video and a shape question in `showpilot new` (#44, done), vertical thumbnails (#45, done) | Each issue closed |
 
 ## Known issues
+- Node 20 reached end of life in April 2026, but CI and `engines` still include it, which keeps the test tools on
+  Vitest 4 (Vitest 5 needs Node 22.12+). Dropping Node 20 is a decision for the maintainer. When changing
+  dependencies, use npm 11 (`npx npm@11 install`): npm 10.9 crashes on this tree.
 - npm also lists a `0.0.0-stage` version of `showpilot`. It isn't the `latest` tag, so installs don't get it.
 - Recording, rendering and the voice haven't been tested on macOS (Apple Silicon) (#4).
 - `showpilot dictate --record` hasn't been tested with live speech; only recorded files and microphone detection

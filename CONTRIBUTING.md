@@ -11,6 +11,9 @@ Thanks for helping! Bug reports, ideas, docs fixes and code are all welcome.
 
 ## Development
 
+Working on Showpilot needs Node 20.19 or newer (or 22.12+): the test tools (Vitest 4, Vite 8) need it. Using
+Showpilot only needs Node 20.
+
 ```sh
 git clone https://github.com/vijaykumargowdakk/showpilot && cd showpilot
 npm ci                # installs exactly what package-lock.json lists
@@ -19,7 +22,8 @@ npm run ci            # typecheck, lint, unit tests, and a check of the example
 ```
 
 Use `npm ci`, not `npm install`: with a different npm version, `npm install` rewrites `package-lock.json`, and the
-PR picks up an unrelated lockfile diff. `npm install <package>` is only for adding a dependency.
+PR picks up an unrelated lockfile diff. `npm install <package>` is only for adding a dependency. Use npm 11 for that
+(`npx npm@11 install <package>`): npm 10.9 crashes while resolving this project's dependencies.
 
 Try changes on the example: `node bin/showpilot.mjs record tour --project examples/hello`, then `render`.
 Set `SHOWPILOT_HOME` if you want the browser and caches somewhere other than `~/.showpilot`.
