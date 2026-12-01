@@ -5,30 +5,62 @@
 *A clip from Showpilot's own 94-second showcase, made with Showpilot from [`examples/showcase`](examples/showcase):
 [watch the full video](https://github.com/vijaykumargowdakk/showpilot/releases/download/v0.1.0/showpilot-showcase.mp4).*
 
-**Scripted product demo videos that look hand-made.** Tell Showpilot what the video is for, how long and in what
-tone; the AI assistant you already code with writes the script, because it knows your codebase. Showpilot then
-drives your real app in a browser, films it with a Screen Studio-style camera that glides and zooms onto every
-click, narrates it with a voice you pick from samples (or your own), and renders a polished 1080p60 video, with
-subtitles.
+**Product demo videos, made by your AI coding assistant.** Ask Claude Code (or Cursor, Copilot, Codex) for a video
+of your app. It reads your code and writes the script; Showpilot clicks through the real app in a browser, films it
+with a camera that zooms onto every click, adds a narrator and subtitles, and renders a polished video. Change the UI,
+ask again, and the whole video is re-shot. No screen recorder, no timeline editing.
 
-Change the UI, run it again, and the whole video is re-shot in one command. No screen recorder, no timeline editing.
+## Make a video by asking your AI assistant
+
+**You need** Node 20 or newer and [ffmpeg](https://ffmpeg.org/download.html); for an AI narrator, also Python
+3.10–3.12. Windows, macOS and Linux.
+
+**1. Set it up once.** In a terminal, in your app's folder:
+
+```sh
+npx showpilot
+```
+
+Answer a few questions with the arrow keys. When it asks who writes the script, keep **"My AI coding assistant"**.
+It creates a videos folder next to your project (`my-app-videos`, so your code repository stays untouched), installs
+Showpilot there with a guide for your assistant, and offers to set up the narrator voice and play samples to pick from.
+
+**2. Ask your assistant.** Open Claude Code (or your assistant) **in that videos folder** and say:
+
+> Make the launch video with Showpilot.
+
+It reads your app's code, asks you anything the setup didn't answer, writes the script, records the app, looks at the
+frames, and renders `out/launch/launch.mp4`, with subtitles, a script and a YouTube chapter list. Start your app first
+if Showpilot films it from a dev server.
+
+**3. Ask for changes the same way.**
+
+| Say | What happens |
+|---|---|
+| *Make the opening shorter and punchier.* | It rewrites those lines and renders again. |
+| *I changed the settings page. Re-record that chapter.* | Only that chapter is filmed again. |
+| *Make a 3-minute walkthrough for new users, silent with subtitles.* | A second video, next to the first. |
+| *The narrator says our name wrong: it's "Taskly", like "task-lee".* | It adds the pronunciation and narrates those lines again. |
+
+Prefer to do it yourself? `npx showpilot` opens a menu, and `npx showpilot make launch` runs every step (check,
+narrate, record, render) in one go. If something fails, you get a plain sentence saying what to do, and
+`npx showpilot doctor` checks your setup.
+
+> **Versions.** `npx showpilot` installs the latest release, **0.3.0**. Background music, `showpilot studio`, 4K and
+> vertical video are on `main` and come in the next release; the [changelog](CHANGELOG.md) lists what's new.
+
+## What you get
 
 - **Real app, real clicks.** Playwright drives the page like a person: eased mouse paths, human typing speed, pauses.
-- **A camera that directs itself.** Auto-zoom onto clicks and typing, smooth springs, a glide cursor with click
-  ripples, keycaps for shortcuts, callouts, and a macOS-style window on an animated background.
-- **A narrator you pick by ear.** [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voices: hear the samples,
-  click "Use this voice", and the tone you chose sets its energy. It runs locally: an NVIDIA GPU, Apple Silicon or
-  the CPU.
-- **Or your own voice, or none.** Read the script over the finished video and Showpilot lines your take up, line by
-  line. Or go silent: paced for reading, with an `.srt` subtitle file for closed captions (VLC, YouTube).
-- **Scenes between the takes.** Kinetic text, badges that pop in as they are named, a closing card, and live app
-  footage behind them.
-- **Landscape, 4K or vertical.** 1080p or 4K for YouTube and your site, and 9:16 for Shorts, Reels and TikTok: the
-  app's mobile layout in a phone, or the desktop app with the camera following the action. Each video picks its own.
-- **Everything else a launch needs.** Chapter titles, a YouTube chapter list, thumbnails, background music that dips
-  while the narrator speaks, and dubbing narration onto a finished render without rendering it again.
-- **A preview before the render.** `showpilot studio` plays the whole cut in your browser, and picks up edits as you
-  save them.
+- **A camera that directs itself.** Zooms onto clicks and typing, a gliding cursor with click ripples, keycaps for
+  shortcuts, callouts, and a macOS-style window on an animated background.
+- **A narrator you pick by ear,** running on your computer ([Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voices,
+  on an NVIDIA GPU, Apple Silicon or the CPU). Or your own voice, read over the finished video. Or no voice, with
+  subtitles paced for reading and an `.srt` file.
+- **Scenes between the takes:** moving text, badges, a closing card, with the app playing behind them.
+- **Landscape, 4K or vertical:** 1080p or 4K for YouTube and your site, and 9:16 for Shorts, Reels and TikTok.
+- **Everything a launch needs:** chapter titles, a YouTube chapter list, thumbnails, background music that dips while
+  the narrator speaks, and `showpilot studio` to watch the whole video in your browser before rendering it.
 
 ## How it works
 
@@ -42,40 +74,13 @@ flowchart LR
     X --> O["video.mp4<br/>.srt · script · chapters"]
 ```
 
-The stages run one at a time, so recording is never slowed down by anything else on the machine.
+A video is a short script (a *cut*): chapters of *beats*, each a line of narration and the clicks shown while it is
+spoken. The stages run one at a time, so recording is never slowed down by anything else on the machine. The browser
+it films with downloads by itself the first time (about 700 MB, once).
 
-## Quick start
+## Setting it up by hand
 
-Requirements: **Node 20+**, **ffmpeg** on your PATH, and for narration **Python 3.10–3.12**. Windows, macOS and Linux.
-
-Open a terminal in your project and run **one command**:
-
-```sh
-npx showpilot
-```
-
-That's the whole setup. It asks questions you answer with the arrow keys (or a number), and does the rest:
-- asks where to save the videos, by default a folder **next to** your project (`my-app-videos`), so your code repository gets no new files; it remembers the link, and `npx showpilot` in your project finds it again;
-- suggests how to reach your app (a web address or built folder, guessed from your `package.json`);
-- asks what the video is for, how long, the tone, who narrates it and who writes the script;
-- offers to set up the narrator voice (a 1–3 GB download), and plays samples so you can pick one.
-
-Run `npx showpilot` again later and it shows a menu: make a video, start another, pick a voice, check your setup.
-The browser it films with downloads by itself the first time you record (about 700 MB, once).
-
-Then ask your AI assistant to *"make the launch video with Showpilot"* (it follows the guide the setup installs), or write
-it yourself. Either way, one command makes the video:
-
-```sh
-npx showpilot make launch            # check → narrate → record → render: out/launch/launch.mp4 (+ .srt, script, chapters)
-```
-
-If a stage fails you get a plain-English message, and `showpilot make launch --from record` continues from there. To run
-the stages yourself: `check`, `voice`, `record`, `render`. Something odd? `npx showpilot doctor` checks your setup.
-
-## Use it in your own project
-
-Do this in the repository of the app you want to film.
+`npx showpilot` does all of this for you. To do it yourself, in the repository of the app you want to film:
 
 **1. Pick where it lives.** Either the repository root, or a folder of its own such as `video/` (how
 [ReSecArc](https://github.com/vijaykumargowdakk/ReSecArc/tree/main/video) does it). A separate folder keeps Showpilot's
