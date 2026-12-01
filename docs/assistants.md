@@ -20,6 +20,10 @@ guide; anything you wrote in `AGENTS.md` outside the Showpilot section is kept.
 
 ## What to ask
 
+Open the assistant in the folder that has `showpilot.config.ts`, where the guide is installed. With `npx showpilot`'s
+default, that's the videos folder next to your project (`my-app-videos`), not your app's repository; the brief's
+`source:` line tells the assistant where the app's code is.
+
 > Make a 90-second energetic launch video of this app with Showpilot.
 
 or, after `showpilot new`:

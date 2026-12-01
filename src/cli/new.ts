@@ -83,7 +83,11 @@ if (!existsSync(ignore) || !readFileSync(ignore, 'utf8').split(/\r?\n/).includes
 const next: string[] = [];
 if (author === 'assistant') {
   for (const f of installAssistantGuide(PROJECT)) console.log(`  wrote    ${path.relative(PROJECT, f)}`);
-  next.push(`Ask your AI assistant: "Make the ${name} video with Showpilot, from cuts/${name}.brief.md."`, `  (Claude Code uses the Showpilot skill; Cursor, Copilot, Codex and others read AGENTS.md.)`);
+  // The guide is in this folder (often a videos folder next to the app), so the assistant has to be opened here.
+  next.push(
+    `Open your AI assistant in ${PROJECT} and ask: "Make the ${name} video with Showpilot, from cuts/${name}.brief.md."`,
+    `  (Claude Code uses the Showpilot skill there; Cursor, Copilot, Codex and others read AGENTS.md.)`,
+  );
 } else {
   const scriptFile = path.join(PROJECT, 'cuts', `${name}.script.md`);
   if (author === 'self' && !existsSync(scriptFile)) {
