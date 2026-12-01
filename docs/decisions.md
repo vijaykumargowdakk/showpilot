@@ -122,3 +122,15 @@ it to the edge kept a strip that started mid-screen and cut words off, so a crop
 as written for another recording, and the thumbnail shows the whole screen, with a message. Vertical cuts get a 1080×1920
 cover, as Shorts and Reels show one; landscape thumbnails are unchanged. Maintainer's input: #45, from the issues found
 after #2.
+
+**2026-12-01: Vitest 4, not 5, and Dependabot groups its pull requests.** `npm audit` found 14 advisories, all in the
+test and lint tools except `cross-spawn` under Remotion, which the published package already resolves to the fixed
+version on a fresh install (the lockfile isn't shipped). Dependabot proposed Vitest 5 in four separate pull requests,
+but Vitest 5 needs Node 22.12 or later, and CI and `engines` still include Node 20. Vitest 4.1.12 fixes every advisory
+and runs on Node 20, so it is used instead, with typescript-eslint 8.74 and a refreshed lockfile; `npm audit` reports
+none. npm 10.9 crashes while resolving this tree ("Cannot read properties of null (reading 'edgesOut')"), so the
+lockfile was written with npm 11; `npm ci` with npm 10 installs it. `.github/dependabot.yml` turns routine version updates off
+and puts every security fix in one pull request, and holds back Vitest majors while Node 20 is supported; dropping
+Node 20 (end of life since April 2026) is a separate decision. Maintainer's input: asked for the Dependabot alerts to
+be reviewed and the recommendations carried out (#54), and for Dependabot to open no routine update pull requests, only
+one security pull request at a time.

@@ -19,7 +19,8 @@ npm run ci            # typecheck, lint, unit tests, and a check of the example
 ```
 
 Use `npm ci`, not `npm install`: with a different npm version, `npm install` rewrites `package-lock.json`, and the
-PR picks up an unrelated lockfile diff. `npm install <package>` is only for adding a dependency.
+PR picks up an unrelated lockfile diff. `npm install <package>` is only for adding a dependency. Use npm 11 for that
+(`npx npm@11 install <package>`): npm 10.9 crashes while resolving this project's dependencies.
 
 Try changes on the example: `node bin/showpilot.mjs record tour --project examples/hello`, then `render`.
 Set `SHOWPILOT_HOME` if you want the browser and caches somewhere other than `~/.showpilot`.
