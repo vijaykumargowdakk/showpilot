@@ -11,6 +11,9 @@ Thanks for helping! Bug reports, ideas, docs fixes and code are all welcome.
 
 ## Development
 
+Working on Showpilot needs Node 20.19 or newer (or 22.12+): the test tools (Vitest 4, Vite 8) need it. Using
+Showpilot only needs Node 20.
+
 ```sh
 git clone https://github.com/vijaykumargowdakk/showpilot && cd showpilot
 npm ci                # installs exactly what package-lock.json lists

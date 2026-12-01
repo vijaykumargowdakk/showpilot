@@ -127,7 +127,7 @@ after #2.
 test and lint tools except `cross-spawn` under Remotion, which the published package already resolves to the fixed
 version on a fresh install (the lockfile isn't shipped). Dependabot proposed Vitest 5 in four separate pull requests,
 but Vitest 5 needs Node 22.12 or later, and CI and `engines` still include Node 20. Vitest 4.1.12 fixes every advisory
-and runs on Node 20, so it is used instead, with typescript-eslint 8.74 and a refreshed lockfile; `npm audit` reports
+and runs on Node 20 (its Vite 8 needs 20.19+, which only contributors need; CONTRIBUTING says so), so it is used instead, with typescript-eslint 8.74 and a refreshed lockfile; `npm audit` reports
 none. npm 10.9 crashes while resolving this tree ("Cannot read properties of null (reading 'edgesOut')"), so the
 lockfile was written with npm 11; `npm ci` with npm 10 installs it. `.github/dependabot.yml` turns routine version updates off
 and puts every security fix in one pull request, and holds back Vitest majors while Node 20 is supported; dropping
