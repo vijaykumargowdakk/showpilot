@@ -6,7 +6,7 @@ import { cameraTrack, type TimelineEvent } from './camera';
 import type { Config } from '../config';
 import type { Cut, SceneKind, SceneProps, Transition } from '../recorder/script';
 import { OUT } from '../paths.mjs';
-import { beatId, beatSeconds, readSeconds, sceneTiming, tempoSeconds, voiceoverId } from '../recorder/script';
+import { beatId, beatSeconds, chapterBeats, readSeconds, sceneTiming, tempoSeconds, voiceoverId } from '../recorder/script';
 import { spread, terminalTimeline } from './motion';
 import { FPS, geometryFor, type Geometry, type Layout } from './geometry';
 import { writeSfx } from './sfx';
@@ -212,15 +212,20 @@ function captureChapter(cut: Cut, ci: number, voice: Voice, out: string, g: Geom
   const chapter = cut.chapters[ci];
   const { tl, frames: dir } = loadTimeline(cut, ci, out, g);
   const real = Math.ceil(tl.duration * FPS);
-  // A chapter fitted to musical beats plays its take at whatever speed makes it last exactly that long.
-  const fitted = cut.tempo && chapter.fit ? Math.round(chapter.fit * beatSeconds(cut) * FPS) : 0;
+  // In a cut with a tempo, a recorded chapter lasts a whole number of musical beats, so the next one starts on the
+  // beat: its take plays at whatever speed makes it last its beats (`fit`, or its beats' lengths added up), or, when
+  // neither is given, it holds its last frame until the next beat.
+  const beatFrames = cut.tempo ? beatSeconds(cut) * FPS : 0;
+  const counted = cut.tempo ? chapterBeats(chapter) : undefined;
+  const fitted = counted ? Math.round(counted * beatFrames) : 0;
   const speed = fitted ? real / fitted : (chapter.speed ?? 1);
-  const frames = fitted || Math.ceil(real / speed);
+  const frames = fitted || (cut.tempo ? Math.round(Math.ceil(Math.ceil(real / speed) / beatFrames - 1e-9) * beatFrames) : Math.ceil(real / speed));
   // Tracks are worked out at real time, then the frame nearest each output frame's moment is kept.
   const at = (f: number) => Math.min(real - 1, Math.round(f * speed));
   const pick = <T>(list: T[], width: number) => Array.from({ length: frames }, (_, f) => list.slice(at(f) * width, at(f) * width + width)).flat();
-  // A sped-up chapter holds the wide shot: zooming on every click at 5× reads as jitter.
-  const track = chapter.speed && chapter.speed > 1 ? Array.from({ length: real }, () => g.WIDE) : cameraTrack(tl.events, tl.duration, g);
+  // A sped-up chapter holds the wide shot: zooming on every click at 5× reads as jitter. A take fitted to the music is
+  // treated the same once it plays more than half as fast again.
+  const track = speed > (fitted ? 1.5 : 1) ? Array.from({ length: real }, () => g.WIDE) : cameraTrack(tl.events, tl.duration, g);
   const cam = pick(track.flatMap((k) => [round(k.s, 4), round(k.x), round(k.y)]), 3);
   const cursor = pick(cursorTrack(tl.events, real), 5);
   const shot = pick(shotIndex(tl.shots, real), 1);
@@ -236,8 +241,11 @@ function captureChapter(cut: Cut, ci: number, voice: Voice, out: string, g: Geom
     const v = voice[line.id];
     if (!v) continue;
     lines.push({ f: F(line.t), text: cleanText(line.say) });
-    if (v.file) audio.push({ f: Math.round(line.t * FPS), src: path.relative(out, v.file).replaceAll('\\', '/'), d: v.duration });
-    phrases.push(...phrasesOf(v.captions, line.t, frames / FPS));
+    // A fitted take moves each line to where its beat now falls; the line itself plays at its own pace. (A sped-up
+    // chapter's voiceover starts at its own time, over the speed-run.)
+    const start = fitted ? line.t / speed : line.t;
+    if (v.file) audio.push({ f: Math.round(start * FPS), src: path.relative(out, v.file).replaceAll('\\', '/'), d: v.duration });
+    phrases.push(...phrasesOf(v.captions, start, frames / FPS));
   }
   const callouts = tl.events
     .filter((e) => e.type === 'callout')

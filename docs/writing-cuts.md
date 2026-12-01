@@ -145,7 +145,9 @@ export default cut({
 
 - **`beats`** on a beat sets how long it lasts, in musical beats (at 120 BPM a beat is half a second). Every scene
   beat needs one. Words land on the beat: a beat apart when there is room, half a beat when the line is long.
-- **`fit`** on a recorded chapter sets its length in beats; the take plays a little faster or slower to fit.
+- **`fit`** on a recorded chapter sets its length in beats; the take plays a little faster or slower to fit. Without
+  it, a recorded chapter lasts its beats added up (when every beat has `beats`), or its take rounded up to whole
+  beats, so the next chapter still starts on the beat.
 - **`transition`**: `'whip'` (a pan, blurred sideways), `'zoom'` (through), `'flash'` (a white hit), or `'cut'`.
 - **`tilt`** turns a recorded chapter's window away in 3D, easing towards flat, with the camera moving only part of
   the way in, so it reads as a product shot. **`headline`** shows a line over it for its first seconds.

@@ -122,6 +122,20 @@ export async function loadConfig(fresh = false): Promise<Config> {
   return c;
 }
 
+/** Problems with a cut's values that its types allow but nothing checks at run time: layout, size, and music timing. */
+export function cutProblems(cut: Cut): string[] {
+  const problems = videoProblems(cut);
+  const positive = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v > 0;
+  if (cut.tempo !== undefined && !positive(cut.tempo?.bpm)) problems.push(`tempo.bpm: give the music's tempo as a number above 0, e.g. tempo: { bpm: 120 }`);
+  cut.chapters.forEach((c, i) => {
+    if (c.fit !== undefined && !positive(c.fit)) problems.push(`chapter ${i + 1} (${c.title}): fit is a number of beats above 0`);
+    c.beats.forEach((b, j) => {
+      if (b.beats !== undefined && !positive(b.beats)) problems.push(`chapter ${i + 1} (${c.title}), beat ${j + 1}: beats is a number of beats above 0`);
+    });
+  });
+  return problems;
+}
+
 /** A cut from the project's cuts/ folder. `fresh` reads it again after an edit. */
 export async function loadCut(id: string | undefined, fresh = false): Promise<Cut> {
   if (!id) throw new Error('Which cut? Pass its name, e.g. `showpilot record tour` for cuts/tour.ts');
@@ -129,7 +143,7 @@ export async function loadCut(id: string | undefined, fresh = false): Promise<Cu
   if (!existsSync(file)) throw new Error(`No cut named "${id}" (expected ${file})`);
   const cut = (await import(moduleUrl(file, fresh))).default as Cut;
   if (!cut?.chapters) throw new Error(`${file} must export default cut({ id, title, chapters })`);
-  const problems = videoProblems(cut);
+  const problems = cutProblems(cut);
   if (problems.length) throw new Error(`${file}:\n${problems.map((p) => `  ${p}`).join('\n')}`);
   return cut;
 }

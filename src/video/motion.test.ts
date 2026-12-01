@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import { cut, scene, beat } from '../recorder/script';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { cutProblems } from '../config';
+import { OUT } from '../paths.mjs';
+import { beat, chapter, cut, scene, type Chapter, type Cut } from '../recorder/script';
 import { codeChars, spread, terminalTimeline } from './motion';
 import { chapterSfx, planCut } from './plan';
 
@@ -76,5 +80,36 @@ describe('cuts timed to music', () => {
     const first = { ...planCut(tempo, brand).chapters[1], transition: 'whip' as const };
     expect(chapterSfx(first, true).some((s) => s.f === 0 && s.kind === 'whoosh')).toBe(false);
     expect(chapterSfx(first, false)[0]).toMatchObject({ f: 0, kind: 'whoosh' });
+  });
+});
+
+describe('recorded chapters in a cut timed to music', () => {
+  const brand = { name: 'Taskly' };
+  const id = `grid-test-${process.pid}`;
+  const dir = path.join(OUT, id, 'ch01');
+  const take = (beats: Parameters<typeof chapter>[1], extra: Partial<Chapter> = {}): Cut => ({ id, title: 'Grid', silent: true, tempo: { bpm: 120 }, chapters: [{ ...chapter('App', beats), ...extra }] });
+  beforeAll(() => {
+    mkdirSync(dir, { recursive: true });
+    // A take of 2.13 s: 128 frames, not a whole number of beats (30 frames at 120 BPM).
+    writeFileSync(path.join(dir, 'timeline.json'), JSON.stringify({ title: 'App', duration: 2.13, viewport: { width: 1920, height: 1080 }, shots: [{ t: 0, file: 'a.jpg' }], events: [] }));
+  });
+  afterAll(() => rmSync(path.join(OUT, id), { recursive: true, force: true }));
+
+  it('lasts its fit, or its beats added up, or is rounded up to whole beats', () => {
+    expect(planCut(take([beat({})], { fit: 4 }), brand).chapters[0].frames).toBe(120);
+    expect(planCut(take([beat({ beats: 2 }), beat({ beats: 3 })]), brand).chapters[0].frames).toBe(150);
+    expect(planCut(take([beat({ beats: 2 }), beat({})]), brand).chapters[0].frames).toBe(150);
+  });
+});
+
+describe('cut values', () => {
+  const base = cut({ id: 'x', title: 'X', chapters: [scene('A', 'punch', [beat({ say: 'Hi', beats: 2 })])] });
+  it('accepts a sensible tempo and lengths', () => {
+    expect(cutProblems({ ...base, tempo: { bpm: 120 } })).toEqual([]);
+  });
+  it('refuses a tempo, beats or fit that is not a number above 0', () => {
+    expect(cutProblems({ ...base, tempo: { bpm: 0 } })[0]).toMatch(/^tempo.bpm/);
+    expect(cutProblems({ ...base, chapters: [scene('A', 'punch', [beat({ say: 'Hi', beats: -1 })])] })[0]).toMatch(/beat 1: beats/);
+    expect(cutProblems({ ...base, chapters: [{ ...chapter('A', []), fit: Number.NaN }] })[0]).toMatch(/fit is a number/);
   });
 });

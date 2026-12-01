@@ -102,6 +102,12 @@ export const sceneSeconds = (beats: Beat[], spoken: (beatIndex: number) => numbe
 /** Seconds in one musical beat at the cut's tempo. */
 export const beatSeconds = (cut: Pick<Cut, 'tempo'>) => 60 / cut.tempo!.bpm;
 
+/**
+ * How many musical beats a recorded chapter lasts in a cut with a tempo: its `fit`, else the sum of its beats' `beats`
+ * when every beat has one; undefined when neither says (the take is then rounded up to whole beats).
+ */
+export const chapterBeats = (c: Chapter) => c.fit ?? (c.beats.length && c.beats.every((b) => b.beats) ? c.beats.reduce((n, b) => n + b.beats!, 0) : undefined);
+
 /** A beat's length set in musical beats (`beats`, in a cut with a tempo), in seconds; undefined otherwise. */
 export const tempoSeconds = (cut: Pick<Cut, 'tempo'>, b: Beat) => (cut.tempo && b.beats ? b.beats * beatSeconds(cut) : undefined);
 

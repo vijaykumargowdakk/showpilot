@@ -6,7 +6,7 @@ import { loadConfig, loadCut, musicOf, videoOf } from '../config';
 import { formatLength, readBrief } from '../guide/brief';
 import { PROJECT } from '../paths.mjs';
 import { geometryFor } from '../video/geometry';
-import { beatLength, beatSeconds, lineSeconds, narratedLines } from '../recorder/script';
+import { beatLength, beatSeconds, chapterBeats, lineSeconds, narratedLines } from '../recorder/script';
 
 const config = await loadConfig();
 const cut = await loadCut(process.argv[2]);
@@ -26,8 +26,8 @@ cut.chapters.forEach((c, i) => {
   const lines = c.beats.filter((b) => b.say);
   // A cut timed to music knows its exact length: each beat's musical length, or a recorded chapter's `fit`.
   const seconds = cut.tempo
-    ? c.fit && c.kind !== 'scene'
-      ? c.fit * beatSeconds(cut)
+    ? c.kind !== 'scene' && chapterBeats(c)
+      ? chapterBeats(c)! * beatSeconds(cut)
       : c.beats.reduce((n, b) => n + beatLength(cut, b), 0)
     : lines.reduce((n, b) => n + lineSeconds(cut, b.say!) + 0.65, 0);
   total += seconds;
@@ -40,6 +40,7 @@ cut.chapters.forEach((c, i) => {
   if ((c.scene === 'terminal' || c.scene === 'code') && !c.props?.lines?.length) problems.push(`chapter ${i + 1}: a ${c.scene} scene needs props.lines`);
   if (c.scene === 'formats' && (!c.broll || !c.props?.formats?.length)) problems.push(`chapter ${i + 1}: a formats scene needs a broll and props.formats`);
   if (cut.tempo && c.kind === 'scene' && c.beats.some((b) => !b.beats)) problems.push(`chapter ${i + 1}: in a cut with a tempo, give every scene beat a length in beats (beats: 4)`);
+  if (cut.tempo && c.kind !== 'scene' && !chapterBeats(c)) console.log(`      ~ its length comes from the recording, rounded up to whole beats; give it fit: <beats> (or beats on every beat) to set it`);
   if (!cut.tempo && (c.fit || c.beats.some((b) => b.beats))) problems.push(`chapter ${i + 1}: beats and fit are counted in musical beats; set tempo: { bpm } on the cut`);
 });
 if (!cut.silent && !config.voice) problems.push('this cut is narrated but showpilot.config.ts has no voice (or make the cut silent: true)');
