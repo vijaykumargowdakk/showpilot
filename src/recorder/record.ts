@@ -9,7 +9,7 @@ import { chromium } from 'playwright';
 import { fromProject, loadConfig, loadCut, videoOf, type Config } from '../config';
 import { geometryFor } from '../video/geometry';
 import { OUT } from '../paths.mjs';
-import { beatId, lineSeconds, sceneSeconds, type Cut } from './script';
+import { beatId, beatLength, lineSeconds, sceneSeconds, sceneTiming, tempoSeconds, type Cut } from './script';
 import { serve } from './serve';
 import { now, Studio } from './studio';
 
@@ -76,8 +76,8 @@ async function recordChapter(config: Config, appUrl: string, cut: Cut, index: nu
 
   if (chapter.kind === 'scene') {
     // B-roll behind a scene: the actions just run, and the take lasts as long as the scene's narration.
-    const spoken = (i: number) => (cut.silent ? undefined : narration?.[beatId(index, i)]?.duration) ?? lineSeconds(cut, chapter.beats[i].say ?? '');
-    const length = sceneSeconds(chapter.beats, spoken);
+    const spoken = (i: number) => tempoSeconds(cut, chapter.beats[i]) ?? (cut.silent ? undefined : narration?.[beatId(index, i)]?.duration) ?? beatLength(cut, chapter.beats[i]);
+    const length = sceneSeconds(chapter.beats, spoken, sceneTiming(cut));
     studio.wide();
     await chapter.broll!(studio);
     const elapsed = now() - t0;
@@ -89,7 +89,7 @@ async function recordChapter(config: Config, appUrl: string, cut: Cut, index: nu
     // Sped-up chapters are acted, not narrated: each beat takes as long as its actions.
     const said = chapter.speed ? '' : (beat.say ?? '');
     const voiced = said ? (cut.silent ? undefined : narration?.[id]?.duration) : 0;
-    const duration = voiced ?? lineSeconds(cut, said);
+    const duration = tempoSeconds(cut, beat) ?? voiced ?? lineSeconds(cut, said);
     const start = now();
     studio.log({ t: start, type: 'beat', id, say: beat.say, duration });
     if (beat.camera === 'wide') studio.wide();
