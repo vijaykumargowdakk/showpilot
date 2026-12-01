@@ -12,6 +12,12 @@ import type { Span, Timed } from '../video/placement';
 const RUBBERBAND = (spawnSync('ffmpeg', ['-hide_banner', '-h', 'filter=rubberband'], { encoding: 'utf8' }).stdout ?? '').includes('Filter rubberband');
 const stretch = (tempo: number) => (RUBBERBAND ? `rubberband=tempo=${tempo.toFixed(4)}` : `atempo=${tempo.toFixed(4)}`);
 
+/**
+ * Catches the rare peaks where music and a loud moment (a sound effect, a plosive) add up past full scale: a limiter
+ * at -1 dBFS that does nothing below it, with no make-up gain, so the mix's loudness is unchanged.
+ */
+const LIMIT = 'alimiter=limit=0.891:attack=1:release=60:level=false';
+
 /** Lines a fit() puts late or speeds up, for the log. */
 export function report(timed: Timed<{ id: string; start: number }>[]) {
   for (const c of timed.filter((x) => x.tempo > 1 || x.at > x.start + 0.05))
@@ -36,7 +42,7 @@ export function mixOnto(video: string, timed: Timed<{ file: string }>[], seconds
   if (music) {
     inputs.push('-stream_loop', '-1', '-i', music.file);
     filter.push(musicChain(timed.length + 1, seconds, timed.map((c) => ({ start: c.at, end: c.end })), music.volume));
-    filter.push(`[voice][music]amix=inputs=2:normalize=0:duration=first[out]`);
+    filter.push(`[voice][music]amix=inputs=2:normalize=0:duration=first,${LIMIT}[out]`);
   }
   run(inputs, filter, output);
 }
@@ -48,7 +54,7 @@ export function mixOnto(video: string, timed: Timed<{ file: string }>[], seconds
 export function addMusic(video: string, music: Music, seconds: number, spans: Span[], hasAudio: boolean, output: string) {
   run(
     ['-i', video, '-stream_loop', '-1', '-i', music.file],
-    [musicChain(1, seconds, spans, music.volume), hasAudio ? '[0:a][music]amix=inputs=2:normalize=0:duration=first[out]' : '[music]anull[out]'],
+    [musicChain(1, seconds, spans, music.volume), hasAudio ? `[0:a][music]amix=inputs=2:normalize=0:duration=first,${LIMIT}[out]` : '[music]anull[out]'],
     output,
   );
 }

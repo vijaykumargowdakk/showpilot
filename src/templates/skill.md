@@ -56,6 +56,11 @@ If the brief says `author: self` or `author: dictate`, the user owns the words: 
 Scenes help: a `kinetic` opening (with `broll`, the app in use behind the words), a `badges` scene for key facts, and a
 `cta` closing card that shows `brand.links`.
 
+**A launch teaser without a narrator** is best cut to music: `silent: true`, `tempo: { bpm }` (the track's tempo, with
+`music` in the config), `sfx: true`, every scene beat sized in musical beats (`beats: 4`), recorded chapters fitted
+with `fit`, and scenes such as `punch` (words slammed in on the beat), `terminal`, `code`, `cards` and `formats`, with
+`transition: 'whip' | 'zoom' | 'flash'` and `tilt` for 3D product shots. See the docs' "Launch-style videos" section.
+
 ## 4. Write the lines for the tone and the length
 
 **Word budget:** about 2.6 words a second when narrated, and 2.2 when silent (read as subtitles). Leave about 15% for

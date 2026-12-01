@@ -250,7 +250,7 @@ export function CodeScene({ plan, brand }: { plan: ChapterPlan; brand: Brand }) 
   const lines = shown.split('\n');
   const width = tall ? 1000 : 1480;
   const height = tall ? 1220 : 720;
-  const size = tall ? 24 : 27;
+  const size = tall ? 19 : 27;
   const lineH = size * 1.62;
   const rows = Math.floor((height - 100) / lineH);
   const scroll = Math.max(0, lines.length - rows + 1) * lineH;

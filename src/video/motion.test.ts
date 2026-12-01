@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import { cut, scene, beat } from '../recorder/script';
+import { codeChars, spread, terminalTimeline } from './motion';
+import { chapterSfx, planCut } from './plan';
+
+describe('terminal timeline', () => {
+  it('types commands and prompts, then shows results a moment apart', () => {
+    const t = terminalTimeline(['> Make a video.', 'Reading…', '✓ Done', '$ npx showpilot'], 600);
+    expect(t.map((l) => l.kind)).toEqual(['prompt', 'output', 'done', 'command']);
+    expect(t.map((l) => l.text)).toEqual(['Make a video.', 'Reading…', 'Done', 'npx showpilot']);
+    expect(t[0].end).toBeGreaterThan(t[0].start);
+    expect(t[1].start).toBe(t[1].end);
+    for (let i = 1; i < t.length; i++) expect(t[i].start).toBeGreaterThanOrEqual(t[i - 1].end);
+  });
+
+  it('speeds a long session up to fit the scene', () => {
+    const t = terminalTimeline(['$ ' + 'x'.repeat(400)], 120);
+    expect(t[0].end).toBeLessThanOrEqual(120 * 0.9);
+  });
+});
+
+describe('spread and code', () => {
+  it('spreads items evenly inside the scene', () => {
+    expect(spread(3, 100, 0.1, 0.3)).toEqual([10, 40, 70]);
+    expect(spread(1, 100)).toEqual([6]);
+  });
+
+  it('types the whole file by about 70% of the scene, never backwards', () => {
+    let last = 0;
+    for (let f = 0; f <= 100; f++) {
+      const n = codeChars(500, f, 100);
+      expect(n).toBeGreaterThanOrEqual(last);
+      last = n;
+    }
+    expect(codeChars(500, 0, 100)).toBe(0);
+    expect(codeChars(500, 71, 100)).toBe(500);
+  });
+});
+
+describe('cuts timed to music', () => {
+  const brand = { name: 'Taskly' };
+  const tempo = cut({
+    id: 'beat',
+    title: 'Beat',
+    silent: true,
+    tempo: { bpm: 120 },
+    sfx: true,
+    chapters: [
+      scene('Open', 'terminal', [beat({ beats: 8 })], { props: { lines: ['$ npx showpilot'] } }),
+      { ...scene('Hit', 'punch', [beat({ say: 'This video made itself.', beats: 4 }), beat({ say: 'No timeline.', beats: 3 })]), transition: 'flash' },
+    ],
+  });
+
+  it('makes every scene exactly its beats long, so chapters start on the grid', () => {
+    const plan = planCut(tempo, brand);
+    expect(plan.chapters.map((c) => c.frames)).toEqual([8 * 30, 7 * 30]);
+    expect(plan.tempo).toEqual({ bpm: 120 });
+    // Each beat's line is one phrase, its words on the beat grid.
+    const [a, b] = plan.chapters[1].phrases;
+    expect(a.words.map((w) => w.f)).toEqual([0, 30, 60, 90]);
+    expect(b.f).toBe(120);
+  });
+
+  it('places sound effects: a flash hits, punched words thump and tick, typed commands click', () => {
+    const plan = planCut(tempo, brand);
+    expect(plan.chapters[0].sfx?.map((s) => s.kind)).toEqual(['click']);
+    const punch = plan.chapters[1].sfx!;
+    expect(punch[0]).toMatchObject({ f: 0, kind: 'impact' });
+    expect(punch.filter((s) => s.kind === 'impact')).toHaveLength(3);
+    expect(punch.filter((s) => s.kind === 'tick')).toHaveLength(4);
+  });
+
+  it('plays no transition sound on the first chapter, and none without sfx', () => {
+    const plan = planCut({ ...tempo, sfx: false }, brand);
+    expect(plan.chapters.every((c) => !c.sfx)).toBe(true);
+    const first = { ...planCut(tempo, brand).chapters[1], transition: 'whip' as const };
+    expect(chapterSfx(first, true).some((s) => s.f === 0 && s.kind === 'whoosh')).toBe(false);
+    expect(chapterSfx(first, false)[0]).toMatchObject({ f: 0, kind: 'whoosh' });
+  });
+});

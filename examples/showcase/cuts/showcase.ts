@@ -146,7 +146,7 @@ export const chapters: Chapter[] = [
   },
 
   {
-    ...scene('Showpilot', 'cta', [beat({ beats: 16 })], {
+    ...scene('Showpilot', 'cta', [beat({ beats: 12 })], {
       props: { line: 'Product videos that film themselves.', command: 'npx showpilot' },
     }),
     transition: 'zoom',
