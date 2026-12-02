@@ -67,7 +67,8 @@ track you have the rights to.
 
 Without `music`, a video in the launch style (the default) gets **Showpilot's built-in music**: an original electronic
 track at 120 BPM, synthesized for that video's length, with a build-up, a drop, lighter stretches and an outro that
-ends with the video. Nothing needs licensing, and it is the same on every render. `music: false` turns music off; the
+ends with the video (videos over 4 minutes get a 2-minute groove that loops). Nothing needs licensing, and it is the
+same on every render. `music: false` turns music off; the
 classic style has none unless you set it.
 
 - It **loops** if it is shorter than the video, **fades in** over 1.5 s and **fades out** over the last 3 s.

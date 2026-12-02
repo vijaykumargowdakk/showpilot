@@ -10,29 +10,36 @@ export const THEME_BPM = 120;
 const RATE = 44100;
 const BEAT = 60 / THEME_BPM;
 
+/** The longest track made in one piece (4 minutes); longer videos loop a loop-friendly 2-minute track instead. */
+export const MAX_BEATS = 480;
+const LOOP_BEATS = 256;
+
 /** Where the theme track for a video of `seconds` goes, made if it isn't there yet. */
 export function themeTrack(out: string, seconds: number): string {
   // Whole bars, plus a bar to ring out, so the same length is reused for videos within a couple of seconds.
   const beats = Math.ceil((seconds + 2) / BEAT / 4) * 4;
+  // A long video (a deep dive) gets a groove with no build-up or ending, made to loop seamlessly; the mix loops it and
+  // fades it in and out. Making the whole length in one piece would take hundreds of megabytes.
+  const loop = beats > MAX_BEATS;
   const dir = path.join(out, '_music');
-  const file = path.join(dir, `theme-${beats}.wav`);
+  const file = path.join(dir, loop ? `theme-loop-${LOOP_BEATS}.wav` : `theme-${beats}.wav`);
   if (!existsSync(file)) {
     mkdirSync(dir, { recursive: true });
-    writeFileSync(file, wav(synthesize(beats)));
+    writeFileSync(file, wav(synthesize(loop ? LOOP_BEATS : beats, loop)));
   }
   return file;
 }
 
-/** Which part of the arrangement a beat is in, for a track of `total` beats. */
-export function section(b: number, total: number): 'intro' | 'groove' | 'light' | 'outro' {
-  const intro = total >= 48 ? 16 : 8;
+/** Which part of the arrangement a beat is in, for a track of `total` beats (a `loop` has no intro or outro). */
+export function section(b: number, total: number, loop = false): 'intro' | 'groove' | 'light' | 'outro' {
+  const intro = loop ? 0 : total >= 48 ? 16 : 8;
   if (b < intro) return 'intro';
-  if (b >= total - 16) return 'outro';
+  if (!loop && b >= total - 16) return 'outro';
   // Every 64 beats (32 s) the last 16 thin out to a lighter groove, with a riser back into the full one.
   return (b - intro) % 64 >= 48 ? 'light' : 'groove';
 }
 
-function synthesize(total: number): { L: Float32Array; R: Float32Array } {
+function synthesize(total: number, loop = false): { L: Float32Array; R: Float32Array } {
   const N = Math.round(total * BEAT * RATE);
   const L = new Float32Array(N);
   const R = new Float32Array(N);
@@ -133,9 +140,10 @@ function synthesize(total: number): { L: Float32Array; R: Float32Array } {
     });
   };
 
-  const intro = section(0, total) === 'intro' ? (total >= 48 ? 16 : 8) : 0;
+  const intro = section(0, total, loop) === 'intro' ? (total >= 48 ? 16 : 8) : 0;
+  const end = loop ? total : total - 16;
   for (let b = 0; b < total; b++) {
-    const s = section(b, total);
+    const s = section(b, total, loop);
     const c = CHORDS[Math.floor(b / 4) % 4];
     const full = s === 'groove' || (s === 'outro' && b < total - 8);
     const light = s === 'light';
@@ -155,25 +163,25 @@ function synthesize(total: number): { L: Float32Array; R: Float32Array } {
   // A riser into the drop after the intro and back out of every lighter stretch, a crash where each lands.
   const PHRASE = [[0, 76, 1], [1, 74, 0.5], [1.5, 72, 0.5], [2, 71, 1], [3, 72, 1], [4, 69, 1.5], [5.5, 67, 0.5], [6, 69, 2]];
   if (intro) add(intro - 4, riser(4), 0.32, 0, 0.3);
-  for (let b = intro; b < total - 16; b++) {
-    if (section(b, total) === 'groove' && (b === intro || section(b - 1, total) === 'light')) {
+  for (let b = intro; b < end; b++) {
+    if (section(b, total, loop) === 'groove' && (b === intro || section(b - 1, total, loop) === 'light')) {
       if (b > intro) add(b - 4, riser(4), 0.34, 0, 0.3);
       add(b, crash(), 0.16, 0.2, 0.4);
       // A lead melody for the first 16 beats of every full stretch.
-      for (const start of [b, b + 8]) for (const [o, m, len] of PHRASE) if (start + o < total - 16) add(start + o, pluck(m, len * BEAT + 0.15, 3200), 0.15, 0.05, 0.55);
+      for (const start of [b, b + 8]) for (const [o, m, len] of PHRASE) if (start + o < end) add(start + o, pluck(m, len * BEAT + 0.15, 3200), 0.15, 0.05, 0.55);
     }
   }
 
-  // A small Schroeder reverb on the send, then a gentle saturation and a fade at both ends.
-  const reverb = (x: Float32Array, side: number) => {
+  // A small Schroeder reverb on the send, added straight into each channel (no second copy of the track), then a gentle
+  // saturation and a fade at both ends (none on a loop, so it joins up).
+  const reverb = (side: number) => {
     const combs = [1557, 1617, 1491, 1422].map((d) => ({ d: d + side * 23, b: new Float32Array(d + side * 23), i: 0 }));
     const aps = [225, 556].map((d) => ({ d, b: new Float32Array(d), i: 0 }));
-    const out = new Float32Array(x.length);
-    for (let n = 0; n < x.length; n++) {
+    return (x: number) => {
       let y = 0;
       for (const c of combs) {
         const v = c.b[c.i];
-        c.b[c.i] = x[n] + v * 0.8;
+        c.b[c.i] = x + v * 0.8;
         c.i = (c.i + 1) % c.d;
         y += v;
       }
@@ -183,16 +191,15 @@ function synthesize(total: number): { L: Float32Array; R: Float32Array } {
         a.i = (a.i + 1) % a.d;
         y = v - y * 0.5;
       }
-      out[n] = y * 0.25;
-    }
-    return out;
+      return y * 0.25;
+    };
   };
-  const wl = reverb(send, 0);
-  const wr = reverb(send, 1);
+  const wl = reverb(0);
+  const wr = reverb(1);
   for (let n = 0; n < N; n++) {
-    const fade = Math.min(1, n / (0.05 * RATE)) * Math.min(1, (N - n) / (1.5 * RATE));
-    L[n] = Math.tanh((L[n] + wl[n] * 0.5) * 0.85) * fade;
-    R[n] = Math.tanh((R[n] + wr[n] * 0.5) * 0.85) * fade;
+    const fade = loop ? 1 : Math.min(1, n / (0.05 * RATE)) * Math.min(1, (N - n) / (1.5 * RATE));
+    L[n] = Math.tanh((L[n] + wl(send[n]) * 0.5) * 0.85) * fade;
+    R[n] = Math.tanh((R[n] + wr(send[n]) * 0.5) * 0.85) * fade;
   }
   return { L, R };
 }

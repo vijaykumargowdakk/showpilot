@@ -6,7 +6,7 @@ import { OUT } from '../paths.mjs';
 import { beat, chapter, cut, scene, type Chapter, type Cut } from '../recorder/script';
 import { codeChars, spread, terminalTimeline } from './motion';
 import { chapterSfx, launchDefaults, planCut } from './plan';
-import { section } from './theme';
+import { MAX_BEATS, section } from './theme';
 
 describe('terminal timeline', () => {
   it('types commands and prompts, then shows results a moment apart', () => {
@@ -161,5 +161,11 @@ describe('the built-in music', () => {
     expect(section(total - 1, total)).toBe('outro');
     expect(section(0, 32)).toBe('intro');
     expect(section(8, 32)).toBe('groove');
+  });
+
+  it('makes a long video a loop with no build-up or ending, so it never has to be made whole', () => {
+    expect(section(0, 256, true)).toBe('groove');
+    expect(section(255, 256, true)).not.toBe('outro');
+    expect(MAX_BEATS).toBe(480);
   });
 });

@@ -29,7 +29,8 @@ describe('briefs', () => {
     const old = writeBrief(brief).replace('layout: landscape\n', '');
     expect(old).not.toContain('layout:');
     expect(readBrief(old).layout).toBe('landscape');
-    expect(readBrief(writeBrief(brief).replace('style: launch\n', '')).style).toBe('launch');
+    // Briefs from before styles follow the project's style, so they carry none.
+    expect(readBrief(writeBrief(brief).replace('style: launch\n', '')).style).toBeUndefined();
     const classic = { ...brief, style: 'classic' as const };
     expect(readBrief(writeBrief(classic))).toEqual(classic);
     expect(() => readBrief(writeBrief(brief).replace('layout: landscape', 'layout: tall'))).toThrow(/layout must be one of/);

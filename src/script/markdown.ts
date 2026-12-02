@@ -91,7 +91,7 @@ export default cut({
   id: ${q(id)},
   title: ${q(s.title)},
   silent: ${opts.silent},
-  chapterTitles: ${opts.chapterTitles},${opts.layout && opts.layout !== 'landscape' ? `\n  layout: ${q(opts.layout)},` : ''}${opts.style === 'classic' ? `\n  style: "classic",` : ''}
+  chapterTitles: ${opts.chapterTitles},${opts.layout && opts.layout !== 'landscape' ? `\n  layout: ${q(opts.layout)},` : ''}${opts.style ? `\n  style: ${q(opts.style)},` : ''}
   chapters: [
 ${chapters.join('\n')}
   ],
