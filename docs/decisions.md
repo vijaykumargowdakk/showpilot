@@ -153,3 +153,11 @@ music-timed cut stays silent and is dubbed afterwards (`dub`), so the picture an
 punchy on-screen words don't need saying and the explanation does. The dub keeps the render's sound effects, which it
 used to drop, from a `<cut>-sfx.wav` that `render` saves for silent cuts with effects. Maintainer's input: asked for a
 longer showcase with an explanation and an optional narrator.
+
+**2026-12-02: The showcase videos live in the repository, compressed.** The maintainer asked for every version of the
+showcase in the README. GitHub only plays a video inline in a README when it was uploaded through the website, and a
+release asset downloads rather than plays; files in the repository play in GitHub's file viewer. So the README shows a
+poster per format, linking to a copy in `docs/media/videos` re-encoded at 1080p30 (about 4.6 MB each, about 28 MB for
+all six), and 4K is shown with a side-by-side close-up rather than a 4K file. The full-quality renders can be attached
+to a release by hand and the links moved, if the repository's size ever matters more. Maintainer's input: approved the
+videos and asked for all of them in the README, with the formats.
