@@ -8,10 +8,10 @@ import { spawn } from 'node:child_process';
 import { copyFileSync, readFileSync, watch } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { loadConfig, loadCut, musicOf, videoOf, type Config } from '../config';
+import { loadConfig, loadCut, musicFor, videoOf, type Config } from '../config';
 import { OUT, PKG, PROJECT } from '../paths.mjs';
 import type { Cut } from '../recorder/script';
-import { writePlan } from '../video/plan';
+import { planCut, writePlan } from '../video/plan';
 import { brandFor } from './brand';
 
 const args = process.argv.slice(2);
@@ -20,14 +20,15 @@ const cut = await loadCut(id);
 
 // Studio previews the music in the browser, so a copy goes next to the plan, where the page can load it.
 const plan = (c: Cut, config: Config) => {
-  const music = musicOf(config);
+  const { layout, style } = videoOf(config, c);
+  const music = musicFor(config, c, planCut(c, brandFor(config), layout, style).frames / 60);
   let preview;
   if (music) {
     const src = `${c.id}/studio-music${path.extname(music.file)}`;
     copyFileSync(music.file, path.join(OUT, src));
     preview = { src, volume: music.volume };
   }
-  return writePlan(c, brandFor(config), videoOf(config, c).layout, preview);
+  return writePlan(c, brandFor(config), layout, preview, style);
 };
 console.log(`planned ${path.relative(OUT, plan(cut, await loadConfig()))}`);
 

@@ -69,10 +69,11 @@ const tone = await choose<Tone>('tone', 'Tone', Object.keys(TONES) as Tone[], { 
 const narration = await choose<Narration>('narration', 'Who narrates it?', NARRATIONS, { ai: 'An AI voice (you pick one from samples)', own: 'Me: I record myself reading the script over the video', silent: 'Nobody: silent, with subtitles' }, length > 600 ? 'silent' : 'ai');
 const author = await choose<Author>('script', 'Who writes the script?', AUTHORS, { assistant: 'My AI coding assistant (it already knows the codebase)', self: 'Me, in a simple script file', dictate: 'Me, by talking it through (transcribed on this computer)' }, 'assistant');
 const layout = await choose<Layout>('layout', 'Shape', LAYOUTS, { landscape: 'Landscape 16:9: YouTube, a website', 'vertical-phone': "Vertical 9:16 (Shorts, Reels, TikTok): the app's mobile layout, in a phone", 'vertical-desktop': 'Vertical 9:16 (Shorts, Reels, TikTok): the desktop app, following the action' }, 'landscape');
+const style = await choose('style', 'Style', ['launch', 'classic'] as const, { launch: 'Launch: cut to music, with motion, transitions and sound (recommended)', classic: 'Classic: calm, paced by the narration' }, 'launch');
 const goals = flag('goals') ?? (await ask('What must it show? (Enter to fill in later)', ''));
 // The product's name from the config (as written there), for the title.
 const product = /brand:\s*\{[^}]*?name:\s*(['"])(.*?)\1/s.exec(readFileSync(configFile, 'utf8'))?.[2] ?? path.basename(PROJECT);
-const brief: Brief = { id: name, title: flag('title') ?? `${product}: ${purpose}`, purpose, audience, length, tone, narration, author, layout, ...(flag('source') ? { source: flag('source') } : {}), goals: goals.replace(/;\s*/g, '\n- ').replace(/^(?=.)/, '- ') };
+const brief: Brief = { id: name, title: flag('title') ?? `${product}: ${purpose}`, purpose, audience, length, tone, narration, author, layout, style, ...(flag('source') ? { source: flag('source') } : {}), goals: goals.replace(/;\s*/g, '\n- ').replace(/^(?=.)/, '- ') };
 const briefFile = path.join(PROJECT, 'cuts', `${name}.brief.md`);
 mkdirSync(path.dirname(briefFile), { recursive: true });
 writeFileSync(briefFile, writeBrief(brief));

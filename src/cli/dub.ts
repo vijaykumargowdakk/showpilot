@@ -3,7 +3,7 @@
 // starts where its subtitle appears. Writes out/<cut>/<cut>-voiced.mp4 and <cut>-voiced.srt, timed to the voice.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { loadConfig, loadCut, musicOf, videoOf } from '../config';
+import { loadConfig, loadCut, musicFor, videoOf } from '../config';
 import { OUT } from '../paths.mjs';
 import { planCut } from '../video/plan';
 import { fit, lineSlots, voicedCues } from '../video/placement';
@@ -13,7 +13,6 @@ import { mixOnto, report } from './mix';
 type Voice = Record<string, { file: string; duration: number; captions: Caption[] }>;
 
 const config = await loadConfig();
-const music = musicOf(config);
 const cut = await loadCut(process.argv[2]);
 if (!cut.silent) throw new Error(`${cut.id} is not a silent cut; its narration is already in the render`);
 const dir = path.join(OUT, cut.id);
@@ -24,7 +23,8 @@ if (!existsSync(voiceFile)) throw new Error(`Generate the narration first: showp
 const voice: Voice = JSON.parse(readFileSync(voiceFile, 'utf8'));
 
 // The silent plan is the timing the video was rendered with, so it says where every line starts.
-const plan = planCut(cut, config.brand, videoOf(config, cut).layout);
+const plan = planCut(cut, config.brand, videoOf(config, cut).layout, videoOf(config, cut).style);
+const music = musicFor(config, cut, plan.frames / plan.fps);
 const clips = lineSlots(cut, plan).map((s) => {
   const v = voice[s.id];
   if (!v) throw new Error(`No narration for ${s.id}; run showpilot voice ${cut.id}`);

@@ -34,7 +34,7 @@ node bin/showpilot.mjs record tour --project examples/hello   # then: render tou
 | M4 | npm package | Publish `showpilot` (#6) | Done: on npm since 0.2.0; 0.3.0 published from CI with trusted publishing |
 | M5 | Roadmap | Video sizes (#2, done: `size: '4k'`, `layout: 'vertical-phone'`, `layout: 'vertical-desktop'`), background music (#3, done: `music` in the config), macOS testing (#4), `studio` live preview (#5, done: `showpilot studio`) | Each issue closed |
 | M6 | Polish after M5 | Config values checked (#43, done), a layout per video and a shape question in `showpilot new` (#44, done), vertical thumbnails (#45, done) | Each issue closed |
-| M7 | Launch-style videos | Cuts timed to music, motion scenes, transitions, sound effects, and the showcase remade with them (#58), then the launch style as the default (#60) | Done when #58 and #60 are closed |
+| M7 | Launch-style videos | Cuts timed to music, motion scenes, transitions, sound effects, and the showcase remade with them (#58, done), then the launch style as the default (#60, done) | Done |
 
 ## Known issues
 - Node 20 reached end of life in April 2026, but CI and `engines` still include it, which keeps the test tools on

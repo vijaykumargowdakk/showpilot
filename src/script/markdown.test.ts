@@ -57,6 +57,9 @@ describe('script.md', () => {
     expect(src).toContain(`web("The code", "https://github.com/acme/taskly", [`);
     expect(src).not.toContain('layout');
     expect(cutSource('tour', parseScript(md), { silent: true, chapterTitles: false, layout: 'vertical-desktop' })).toContain(`chapterTitles: false,\n  layout: "vertical-desktop",\n`);
+    // The style chosen in the brief is kept either way, so it wins over the project's.
+    expect(cutSource('tour', parseScript(md), { silent: true, chapterTitles: false, style: 'launch' })).toContain('  style: "launch",\n');
+    expect(cutSource('tour', parseScript(md), { silent: true, chapterTitles: false, style: 'classic' })).toContain('  style: "classic",\n');
   });
 
   it('adds stubs only for new notes, keeps what is written, and lists actions no note uses', () => {

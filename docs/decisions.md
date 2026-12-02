@@ -161,3 +161,15 @@ poster per format, linking to a copy in `docs/media/videos` re-encoded at 1080p3
 all six), and 4K is shown with a side-by-side close-up rather than a 4K file. The full-quality renders can be attached
 to a release by hand and the links moved, if the repository's size ever matters more. Maintainer's input: approved the
 videos and asked for all of them in the README, with the formats.
+
+**2026-12-02: The launch style is the default; classic is a choice.** The maintainer wanted the showcase's style for
+every video from now on, with other styles on request. `style: 'launch' | 'classic'` (config or cut) decides what a
+chapter gets when it doesn't say: in the launch style, sound effects, a whip or zoom into each chapter after the
+first, recorded chapters tilted with their title as a headline (not when numbered chapter titles are on), the dot-grid
+background, and music. The planner applies these as defaults on a copy of the cut, so anything a chapter sets still
+wins, and existing cuts change look without edits. Projects without `music` get a built-in track, synthesized to the
+video's length by `src/video/theme.ts` (the showcase's generator made generic: a build-up, a drop, a lighter stretch
+with a riser every 32 s, an outro on the end), so nothing ships or needs licensing; `music: false` opts out. Beat-timed
+cutting (`tempo`) stays opt-in per cut, since it needs every scene sized in beats; the assistant guide writes it by
+default. This changes how existing projects render on their next `render`; `style: 'classic'` restores the old look.
+Maintainer's input: asked for this style, its recording and its sound to be the defaults.

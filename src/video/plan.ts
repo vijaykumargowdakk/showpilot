@@ -72,6 +72,8 @@ export type RenderPlan = {
   music?: { src: string; volume: number };
   /** The music's tempo, for scenes that pulse on the beat. */
   tempo?: { bpm: number };
+  /** 'launch' draws the dot-grid background; the planner has already applied the style's defaults. */
+  style?: 'launch' | 'classic';
 };
 
 const round = (v: number, d = 1) => Math.round(v * 10 ** d) / 10 ** d;
@@ -312,7 +314,29 @@ export function chapterSfx(c: ChapterPlan, first: boolean): NonNullable<ChapterP
   return sfx.filter((s) => s.f >= 0 && s.f < c.frames).sort((a, b) => a.f - b.f);
 }
 
-export function planCut(cut: Cut, brand: Brand, layout: Layout = 'landscape'): RenderPlan {
+/**
+ * The launch style's defaults, for whatever a chapter doesn't set itself: a transition into every chapter after the
+ * first (whip and zoom in turn), and recorded chapters as tilted 3D shots with their title as a headline (unless the
+ * cut shows numbered chapter titles). Sound effects are on unless the cut says `sfx: false`.
+ */
+export function launchDefaults(cut: Cut): Cut {
+  return {
+    ...cut,
+    sfx: cut.sfx ?? true,
+    chapters: cut.chapters.map((c, i) => {
+      const recorded = c.kind !== 'scene';
+      return {
+        ...c,
+        transition: c.transition ?? (i === 0 ? undefined : i % 2 ? 'whip' : 'zoom'),
+        tilt: c.tilt ?? (recorded ? 8 : undefined),
+        headline: c.headline ?? (recorded && !cut.chapterTitles ? c.title : undefined),
+      };
+    }),
+  };
+}
+
+export function planCut(original: Cut, brand: Brand, layout: Layout = 'landscape', style: 'launch' | 'classic' = 'classic'): RenderPlan {
+  const cut = style === 'launch' ? launchDefaults(original) : original;
   const g = geometryFor(layout);
   const out = OUT;
   const voiceFile = path.join(out, cut.id, 'voice', 'voice.json');
@@ -323,12 +347,12 @@ export function planCut(cut: Cut, brand: Brand, layout: Layout = 'landscape'): R
   });
   if (cut.chapterTitles) chapters.filter((c) => c.kind === 'capture').forEach((c, i) => (c.number = i + 1));
   if (cut.sfx) chapters.forEach((c, i) => (c.sfx = chapterSfx(c, i === 0)));
-  return { cut: cut.id, fps: FPS, frames: chapters.reduce((n, c) => n + c.frames, 0), silent: cut.silent, chapterTitles: cut.chapterTitles, layout, brand, chapters, tempo: cut.tempo };
+  return { cut: cut.id, fps: FPS, frames: chapters.reduce((n, c) => n + c.frames, 0), silent: cut.silent, chapterTitles: cut.chapterTitles, layout, brand, chapters, tempo: cut.tempo, style };
 }
 
-export function writePlan(cut: Cut, brand: Brand, layout: Layout = 'landscape', music?: RenderPlan['music']): string {
+export function writePlan(cut: Cut, brand: Brand, layout: Layout = 'landscape', music?: RenderPlan['music'], style: 'launch' | 'classic' = 'classic'): string {
   const file = path.join(OUT, cut.id, 'render.json');
-  const plan = planCut(cut, brand, layout);
+  const plan = planCut(cut, brand, layout, style);
   if (plan.chapters.some((c) => c.sfx?.length)) writeSfx(OUT);
   writeFileSync(file, JSON.stringify({ ...plan, music }));
   return file;

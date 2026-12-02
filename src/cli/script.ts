@@ -17,7 +17,7 @@ const brief = existsSync(briefFile) ? readBrief(readFileSync(briefFile, 'utf8'))
 // Only the AI voice narrates the render itself; your own voice is aligned onto the silent render afterwards.
 const silent = brief ? brief.narration !== 'ai' : false;
 
-writeFileSync(path.join(dir, `${id}.ts`), cutSource(id, script, { silent, chapterTitles: (brief?.length ?? 0) >= 300, layout: brief?.layout }));
+writeFileSync(path.join(dir, `${id}.ts`), cutSource(id, script, { silent, chapterTitles: (brief?.length ?? 0) >= 300, layout: brief?.layout, style: brief?.style }));
 const actionsFile = path.join(dir, `${id}.actions.ts`);
 const { text, added, unused } = addActionStubs(existsSync(actionsFile) ? readFileSync(actionsFile, 'utf8') : actionsSource(id), script);
 writeFileSync(actionsFile, text);

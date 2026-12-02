@@ -22,12 +22,13 @@ Look for `cuts/<id>.brief.md`. If there is none, **ask the user before writing a
 - **Shape:** landscape (YouTube, a website), or vertical for Shorts, Reels and TikTok: `vertical-phone` (the app's
   mobile layout, in a phone; only if the app has a usable mobile layout) or `vertical-desktop` (the desktop app, the
   camera following the action)
+- **Style:** launch (cut to music, with motion and sound; the default) or classic (calm, narration-paced)
 - **Voice** (AI narration only): offer `npx showpilot voices`, which plays samples and writes their pick into the config
 - **What it must show,** and the one thing viewers should remember
 
 If the brief has a `source:` line, that folder holds the app's code (the videos live outside it, so read the code there).
 
-Then write it down with `npx showpilot new <id> --purpose … --audience "…" --length 90s --tone … --narration ai|own|silent --script assistant --layout landscape|vertical-phone|vertical-desktop --goals "…" --yes`.
+Then write it down with `npx showpilot new <id> --purpose … --audience "…" --length 90s --tone … --narration ai|own|silent --script assistant --layout landscape|vertical-phone|vertical-desktop --style launch|classic --goals "…" --yes`.
 That creates the brief, and `showpilot.config.ts` if it's missing.
 
 If the brief says `author: self` or `author: dictate`, the user owns the words: keep the narration in
@@ -56,10 +57,27 @@ If the brief says `author: self` or `author: dictate`, the user owns the words: 
 Scenes help: a `kinetic` opening (with `broll`, the app in use behind the words), a `badges` scene for key facts, and a
 `cta` closing card that shows `brand.links`.
 
-**A launch teaser without a narrator** is best cut to music: `silent: true`, `tempo: { bpm }` (the track's tempo, with
-`music` in the config), `sfx: true`, every scene beat sized in musical beats (`beats: 4`), recorded chapters fitted
-with `fit`, and scenes such as `punch` (words slammed in on the beat), `terminal`, `code`, `cards` and `formats`, with
-`transition: 'whip' | 'zoom' | 'flash'` and `tilt` for 3D product shots. See the docs' "Launch-style videos" section.
+### The style: launch by default
+
+Write every video in the **launch style** unless the brief says `style: classic` or the user asks for something else.
+Showpilot's own showcase (`examples/showcase/cuts/showcase.ts` in the Showpilot repository) is the model:
+
+- **Cut it to music.** `silent: true` and `tempo: { bpm: 120 }` (the built-in music's tempo; if the project has its own
+  `music`, its tempo). Size every scene beat in musical beats (`beats: 4` is 2 s at 120 BPM) and every recorded chapter
+  with `fit`. Keep chapters short: 4 to 20 beats.
+- **Use the motion scenes.** Open on a hook: a `terminal` (someone asking for the thing your app does) or a `punch`
+  line. `punch` for short claims, a word at a time (`strike` for what you replace: "No *spreadsheets*."), `cards` for
+  features or how it works, `code` for config or an API, `formats` for one recording in several shapes, and a `cta`
+  with an install or sign-up `command`. Give `terminal`, `code`, `cards` and `formats` a short line as their heading.
+- **Recorded chapters** come in tilted, with their title as a headline; keep their titles short and benefit-led.
+  Transitions, sound effects and the music are on by default.
+- **Narration where it helps.** If the brief wants a narrator, give explanatory beats a `speak` line written for the ear
+  (about 2.6 words a second, fitting the beat), and `speak: false` on punched words that need no voice. Render it
+  (`render`, the music-only version), then `voice` and `dub` for the narrated one: both come from the same picture.
+- **Classic** (`style: 'classic'` in the cut): calm, narration-paced chapters with the `kinetic`, `badges` and `cta`
+  scenes, no music unless the config sets it, no effects. Use it when asked, or for a long, quiet tutorial.
+
+See the docs' "Launch-style videos" section.
 
 ## 4. Write the lines for the tone and the length
 
@@ -136,6 +154,7 @@ npx showpilot frames <id> 2:0 2:1 3:0   # look at the screen at the end of those
 npx showpilot render <id> --still 300,1200
 npx showpilot studio <id>       # optional: play the whole cut in the browser before rendering
 npx showpilot render <id>       # out/<id>/<id>.mp4, .srt, script, chapters
+npx showpilot voice <id> && npx showpilot dub <id>   # launch style with a narrator: <id>-voiced.mp4
 npx showpilot thumbnail <id>
 ```
 
