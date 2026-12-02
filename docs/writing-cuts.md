@@ -44,7 +44,7 @@ actions take longer than the line, it says so, and the beat simply lasts longer.
 as it takes to read (2.2 words a second, at least 3 s).
 
 `speak` sets different words for the narrator than the subtitles show, for example when a silent cut written to be
-read is later dubbed (see [voice](voice.md#dubbing)).
+read is later dubbed (see [voice](voice.md#dubbing)). `speak: false` keeps a line on screen only, never spoken.
 
 ## Chapters
 

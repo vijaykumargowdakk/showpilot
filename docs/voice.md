@@ -98,6 +98,19 @@ kept), and if it still runs over, the next line waits, so lines never overlap. T
 Lines written to be read often sound flat when spoken. Give the beats a `speak` text written for the ear; the
 subtitles of the voiced copy follow what is actually said.
 
+**Narrate only where it helps.** `speak: false` keeps a line on screen only: it is never spoken, and the line before
+it can carry on over it. So one cut makes two videos, one with music and words on screen (`render`), and one where a
+narrator explains the parts that need it (`dub`), with the music dipping under the voice. Showpilot's own showcase is
+made this way:
+
+```ts
+beat({ say: 'No screen recorder.', speak: 'No screen recorder. No timeline. No editing.', beats: 3 }),
+beat({ say: 'No timeline.', speak: false, beats: 2 }),
+beat({ say: 'No editing.', speak: false, beats: 3 }),
+```
+
+A cut with `sfx: true` keeps its sound effects in the voiced copy (`render` saves them as `<cut>-sfx.wav`).
+
 ## Your own voice
 
 Prefer to narrate it yourself? Make the cut silent, then read it over the finished video:
