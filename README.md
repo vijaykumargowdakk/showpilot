@@ -2,8 +2,8 @@
 
 ![A Showpilot launch video: "This video made itself", words struck through on the beat, then the app in a tilted 3D window](docs/media/showcase.gif)
 
-*A clip from Showpilot's own launch video, cut to an original track and made entirely with Showpilot, from
-[`examples/showcase`](examples/showcase) (16:9 and 9:16).*
+*A clip from Showpilot's own launch video, cut to an original track and made entirely with Showpilot from
+[`examples/showcase`](examples/showcase): one script, rendered music-only and narrated, in 16:9 and 9:16.*
 
 **Product demo videos, made by your AI coding assistant.** Ask Claude Code (or Cursor, Copilot, Codex) for a video
 of your app. It reads your code and writes the script; Showpilot clicks through the real app in a browser, films it
