@@ -8,3 +8,4 @@ coverage/
 .claude/.pending-review
 .claude/settings.local.json
 claude-project-bootstrap.md
+examples/showcase/assets/*.wav

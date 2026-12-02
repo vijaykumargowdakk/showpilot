@@ -8,17 +8,22 @@ import { cleanText, type Caption, type Cue } from './subtitles';
 
 export type Slot = { id: string; say: string; start: number; slot: number };
 
-/** Every line of a silent cut, with the time it appears in the rendered video and how long until the next one. */
+/**
+ * Every spoken line of a silent cut, with the time it appears in the rendered video and how long until the next one.
+ * A line kept on screen only (`speak: false`) isn't spoken, and the line before it may run on over it: its slot lasts
+ * until the next spoken line in the chapter, or the chapter's end.
+ */
 export function lineSlots(cut: Cut, plan: RenderPlan): Slot[] {
   const slots: Slot[] = [];
   let offset = 0;
   plan.chapters.forEach((ch, ci) => {
-    const beats = cut.chapters[ci].beats.flatMap((b, bi) => (b.say ? [{ id: beatId(ci, bi), say: b.say }] : []));
+    const beats = cut.chapters[ci].beats.flatMap((b, bi) => (b.say ? [{ id: beatId(ci, bi), say: b.say, spoken: b.speak !== false }] : []));
     if (beats.length !== ch.lines.length) throw new Error(`Chapter ${ci + 1}: ${beats.length} lines in the cut, ${ch.lines.length} in the plan`);
-    ch.lines.forEach((line, k) => {
+    const spoken = ch.lines.map((line, k) => ({ line, beat: beats[k] })).filter((x) => x.beat.spoken);
+    spoken.forEach(({ line, beat }, k) => {
       const start = (offset + line.f) / plan.fps;
-      const next = (offset + (ch.lines[k + 1]?.f ?? ch.frames)) / plan.fps;
-      slots.push({ ...beats[k], start, slot: next - start });
+      const next = (offset + (spoken[k + 1]?.line.f ?? ch.frames)) / plan.fps;
+      slots.push({ id: beat.id, say: beat.say, start, slot: next - start });
     });
     offset += ch.frames;
   });

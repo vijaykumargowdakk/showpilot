@@ -7,6 +7,7 @@
 // config the video (and stills) are 3840×2160; --4k scales a 1080p recording up instead. Concurrency is half the
 // CPU threads (RENDER_CONCURRENCY overrides it) so the computer stays usable.
 import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { loadConfig, loadCut, musicOf, videoOf } from '../config';
@@ -28,6 +29,7 @@ const brand = brandFor(config);
 const music = flag('--clean') ? undefined : musicOf(config);
 console.log(`planned ${path.relative(OUT, writePlan(cut, brand, videoOf(config, cut).layout))}`);
 const plan = planCut(cut, brand, videoOf(config, cut).layout);
+const sfx = plan.chapters.some((c) => c.sfx?.length);
 
 // 4K wants a recording made at twice the density; a 1080p recording rendered at 4K is only scaled up.
 const fourK = videoOf(config, cut).size === '4k';
@@ -69,7 +71,8 @@ await withBundle(cut.id, async (serveUrl) => {
     codec: 'h264',
     crf: 17,
     audioBitrate: '320k',
-    muted: clean,
+    // A silent cut has no narration, but its sound effects (if any) are rendered, and the music goes under them.
+    muted: flag('--clean') || (clean && !sfx),
     outputLocation: rendered,
     concurrency: process.env.RENDER_CONCURRENCY ? Number(process.env.RENDER_CONCURRENCY) : '50%',
     scale,
@@ -83,9 +86,11 @@ await withBundle(cut.id, async (serveUrl) => {
       }
     },
   });
+  // A silent cut's sound effects are kept on their own too, so `dub` and `align` can lay them back in under the voice.
+  if (cut.silent && sfx) spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', rendered, '-vn', '-c:a', 'pcm_s16le', path.join(OUT, cut.id, `${cut.id}-sfx.wav`)], { stdio: 'inherit' });
   if (music) {
     console.log(`mixing in ${path.basename(music.file)}`);
-    addMusic(rendered, music, plan.frames / plan.fps, narrationSpans(plan), !clean, output);
+    addMusic(rendered, music, plan.frames / plan.fps, narrationSpans(plan), !clean || sfx, output);
     rmSync(rendered);
   }
   console.log(`\n→ ${output}`);

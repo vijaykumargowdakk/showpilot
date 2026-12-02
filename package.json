@@ -46,7 +46,7 @@
     "lint": "eslint .",
     "filemap": "node scripts/filemap.mjs",
     "test": "vitest run",
-    "check:example": "node bin/showpilot.mjs check tour --project examples/hello && node bin/showpilot.mjs check quick --project examples/hello && node bin/showpilot.mjs check showcase --project examples/showcase",
+    "check:example": "node bin/showpilot.mjs check tour --project examples/hello && node bin/showpilot.mjs check quick --project examples/hello && node bin/showpilot.mjs check showcase --project examples/showcase && node bin/showpilot.mjs check showcase-vertical --project examples/showcase && node bin/showpilot.mjs check showcase-phone --project examples/showcase && node bin/showpilot.mjs check showcase-4k --project examples/showcase",
     "smoke": "node bin/showpilot.mjs help",
     "ci": "npm run typecheck && npm run lint && npm test && npm run check:example && npm run smoke",
     "prepublishOnly": "npm run ci"

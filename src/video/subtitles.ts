@@ -46,6 +46,32 @@ export function estimateCaptions(say: string, duration: number): Caption[] {
   return out;
 }
 
+/**
+ * Word timings for a line in a cut timed to music: the words land on the half-beat grid, a beat apart when there is
+ * room, half a beat when the line is long, and a `|` leaves an extra half beat. The line is one phrase.
+ */
+export function beatCaptions(say: string, duration: number, beat: number): Caption[] {
+  const half = beat / 2;
+  const tokens = say.replace(/<\/?\w+>/g, '').replace(/\*([^*]+)\*/g, '$1').replace(/\|+/g, ' | ').split(/\s+/).filter(Boolean);
+  const words = tokens.filter((t) => t !== '|').length;
+  const gaps = tokens.filter((t) => t === '|').length;
+  // A step of a beat when the last word still lands a beat before the line ends, else half a beat.
+  const step = (words - 1 + gaps * 0.5) * beat <= duration - beat ? beat : half;
+  const out: Caption[] = [];
+  let t = 0;
+  for (const tok of tokens) {
+    if (tok === '|') {
+      t += half;
+      continue;
+    }
+    if (out.length) t += step;
+    out.push({ w: tok, start: round(Math.min(t, duration)), end: round(duration), brk: false });
+  }
+  for (let i = 0; i < out.length - 1; i++) out[i].end = out[i + 1].start;
+  if (out.length) out[out.length - 1].brk = true;
+  return out;
+}
+
 const round = (v: number) => Math.round(v * 1000) / 1000;
 
 /** SubRip time stamp, e.g. 00:01:02,345. */

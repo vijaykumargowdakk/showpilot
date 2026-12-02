@@ -6,7 +6,7 @@ import { loadConfig, loadCut, musicOf, videoOf } from '../config';
 import { formatLength, readBrief } from '../guide/brief';
 import { PROJECT } from '../paths.mjs';
 import { geometryFor } from '../video/geometry';
-import { lineSeconds, narratedLines } from '../recorder/script';
+import { beatLength, beatSeconds, chapterBeats, lineSeconds, narratedLines } from '../recorder/script';
 
 const config = await loadConfig();
 const cut = await loadCut(process.argv[2]);
@@ -24,17 +24,32 @@ console.log(
 let total = 0;
 cut.chapters.forEach((c, i) => {
   const lines = c.beats.filter((b) => b.say);
-  const seconds = lines.reduce((n, b) => n + lineSeconds(cut, b.say!) + 0.65, 0);
+  // A cut timed to music knows its exact length: each beat's musical length, or a recorded chapter's `fit`.
+  const seconds = cut.tempo
+    ? c.kind !== 'scene' && chapterBeats(c)
+      ? chapterBeats(c)! * beatSeconds(cut)
+      : c.beats.reduce((n, b) => n + beatLength(cut, b), 0)
+    : lines.reduce((n, b) => n + lineSeconds(cut, b.say!) + 0.65, 0);
   total += seconds;
   const kind = c.kind === 'scene' ? `scene: ${c.scene}${c.broll ? ' + b-roll' : ''}` : c.kind === 'web' ? `web: ${c.url}` : 'app';
   console.log(`  ${String(i + 1).padStart(2)}. ${c.title.padEnd(44)} ${String(lines.length).padStart(3)} lines  ~${Math.round(seconds)} s   (${kind})`);
   if (c.kind === 'scene' && !c.scene) problems.push(`chapter ${i + 1}: a scene needs a kind (kinetic, badges or cta)`);
   if (c.kind === 'web' && !c.url) problems.push(`chapter ${i + 1}: a web chapter needs a url`);
   if (c.scene === 'badges' && !c.props?.badges?.length) problems.push(`chapter ${i + 1}: a badges scene needs props.badges`);
+  if (c.scene === 'cards' && !c.props?.cards?.length) problems.push(`chapter ${i + 1}: a cards scene needs props.cards`);
+  if ((c.scene === 'terminal' || c.scene === 'code') && !c.props?.lines?.length) problems.push(`chapter ${i + 1}: a ${c.scene} scene needs props.lines`);
+  if (c.scene === 'formats' && (!c.broll || !c.props?.formats?.length)) problems.push(`chapter ${i + 1}: a formats scene needs a broll and props.formats`);
+  if (cut.tempo && c.kind === 'scene' && c.beats.some((b) => !b.beats)) problems.push(`chapter ${i + 1}: in a cut with a tempo, give every scene beat a length in beats (beats: 4)`);
+  if (cut.tempo && c.kind !== 'scene' && !chapterBeats(c)) console.log(`      ~ its length comes from the recording, rounded up to whole beats; give it fit: <beats> (or beats on every beat) to set it`);
+  if (!cut.tempo && (c.fit || c.beats.some((b) => b.beats))) problems.push(`chapter ${i + 1}: beats and fit are counted in musical beats; set tempo: { bpm } on the cut`);
 });
 if (!cut.silent && !config.voice) problems.push('this cut is narrated but showpilot.config.ts has no voice (or make the cut silent: true)');
 if (cut.thumbnail && !cut.chapters[cut.thumbnail.chapter - 1]) problems.push(`thumbnail.chapter ${cut.thumbnail.chapter} does not exist`);
-console.log(`\n${narratedLines(cut).length} lines, about ${Math.floor(total / 60)} min ${Math.round(total % 60)} s before actions are timed`);
+console.log(
+  cut.tempo
+    ? `\n${narratedLines(cut).length} lines, ${Math.floor(total / 60)} min ${Math.round(total % 60)} s at ${cut.tempo.bpm} BPM (${Math.round(total / beatSeconds(cut))} beats)`
+    : `\n${narratedLines(cut).length} lines, about ${Math.floor(total / 60)} min ${Math.round(total % 60)} s before actions are timed`,
+);
 // The brief's target length: more than 20% off is worth a rewrite before recording.
 const briefFile = path.join(PROJECT, 'cuts', `${cut.id}.brief.md`);
 if (existsSync(briefFile)) {

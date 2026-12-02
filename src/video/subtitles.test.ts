@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { cleanText, estimateCaptions, srtTime, toSrt, wrapCue } from './subtitles';
+import { beatCaptions, cleanText, estimateCaptions, srtTime, toSrt, wrapCue } from './subtitles';
+
+describe('captions on the beat', () => {
+  it('puts words a beat apart when there is room, as one phrase', () => {
+    const c = beatCaptions('This video *made* itself.', 2, 0.5);
+    expect(c.map((x) => [x.w, x.start])).toEqual([['This', 0], ['video', 0.5], ['made', 1], ['itself.', 1.5]]);
+    expect(c.filter((x) => x.brk).map((x) => x.w)).toEqual(['itself.']);
+    expect(c.at(-1)!.end).toBe(2);
+  });
+
+  it('uses half beats for a long line, and | adds a half beat', () => {
+    expect(beatCaptions('No screen recorder at all here', 1.5, 0.5).map((x) => x.start)).toEqual([0, 0.25, 0.5, 0.75, 1, 1.25]);
+    expect(beatCaptions('Free. | Open', 2, 0.5).map((x) => x.start)).toEqual([0, 0.75]);
+  });
+});
 
 describe('silent captions', () => {
   it('reads without delivery markup', () => {

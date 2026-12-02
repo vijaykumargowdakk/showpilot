@@ -1,9 +1,44 @@
 # Showpilot
 
-![A Showpilot video: the camera follows typing in a to-do app, with subtitles](docs/media/showcase.gif)
+![A Showpilot launch video: "This video made itself", words struck through on the beat, then the app in a tilted 3D window](docs/media/showcase.gif)
 
-*A clip from Showpilot's own 94-second showcase, made with Showpilot from [`examples/showcase`](examples/showcase):
-[watch the full video](https://github.com/vijaykumargowdakk/showpilot/releases/download/v0.1.0/showpilot-showcase.mp4).*
+*A clip from Showpilot's own launch video, cut to an original track and made entirely with Showpilot from
+[`examples/showcase`](examples/showcase).*
+
+## Watch it
+
+One 81-second script, rendered every way Showpilot can. Click a picture to play it (sound on).
+
+<table>
+  <tr>
+    <th>Laptop recording · 16:9</th>
+    <th>Desktop app · 9:16</th>
+    <th>Mobile recording · 9:16</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/media/videos/showcase-landscape-narrated.mp4"><img src="docs/media/poster-landscape.jpg" width="400" alt="The 16:9 video: the app in a tilted window, filmed at desktop size"></a></td>
+    <td align="center"><a href="docs/media/videos/showcase-vertical-narrated.mp4"><img src="docs/media/poster-vertical.jpg" width="150" alt="The 9:16 video made from the desktop recording"></a></td>
+    <td align="center"><a href="docs/media/videos/showcase-phone-narrated.mp4"><img src="docs/media/poster-phone.jpg" width="150" alt="The 9:16 video with the app recorded at phone size, in a phone frame"></a></td>
+  </tr>
+  <tr>
+    <td align="center">▶ <a href="docs/media/videos/showcase-landscape-narrated.mp4">Narrated</a> · <a href="docs/media/videos/showcase-landscape-music.mp4">Music only</a></td>
+    <td align="center">▶ <a href="docs/media/videos/showcase-vertical-narrated.mp4">Narrated</a> · <a href="docs/media/videos/showcase-vertical-music.mp4">Music only</a></td>
+    <td align="center">▶ <a href="docs/media/videos/showcase-phone-narrated.mp4">Narrated</a> · <a href="docs/media/videos/showcase-phone-music.mp4">Music only</a></td>
+  </tr>
+  <tr>
+    <td>The app at desktop size, in a window, for YouTube and your site. The default.</td>
+    <td>The desktop app for Shorts, Reels and TikTok: the frame follows the action. <code>layout: 'vertical-desktop'</code></td>
+    <td>The app recorded at phone size, so it shows its mobile layout. <code>layout: 'vertical-phone'</code></td>
+  </tr>
+</table>
+
+- **Narrated or music only.** The same video twice: `render` makes the music-only one, with the words on screen, and
+  `dub` adds an AI narrator that runs on your computer and explains as it goes, with the music dipping under it. You
+  can also read it in your own voice, or go silent with subtitles.
+- **4K.** `size: '4k'` records at twice the pixel density and renders 3840×2160, so text stays sharp. The same moment
+  at 1080p (left) and 4K (right):
+
+  <img src="docs/media/4k-detail.jpg" width="820" alt="The same close-up of the app at 1080p, softer, and at 4K, sharp">
 
 **Product demo videos, made by your AI coding assistant.** Ask Claude Code (or Cursor, Copilot, Codex) for a video
 of your app. It reads your code and writes the script; Showpilot clicks through the real app in a browser, films it
@@ -59,6 +94,8 @@ narrate, record, render) in one go. If something fails, you get a plain sentence
   subtitles paced for reading and an `.srt` file.
 - **Scenes between the takes:** moving text, badges, a closing card, with the app playing behind them.
 - **Landscape, 4K or vertical:** 1080p or 4K for YouTube and your site, and 9:16 for Shorts, Reels and TikTok.
+- **Launch videos cut to music:** words slammed in on the beat, a terminal and code typing themselves, feature
+  cards, whip and zoom transitions, 3D product shots and sound effects, all timed to your track.
 - **Everything a launch needs:** chapter titles, a YouTube chapter list, thumbnails, background music that dips while
   the narrator speaks, and `showpilot studio` to watch the whole video in your browser before rendering it.
 

@@ -11,18 +11,28 @@ export type Camera = 'auto' | 'wide' | { focus: Box | ((s: Studio) => Promise<Bo
 export type Beat = {
   say?: string;
   /** What the narrator says, when it differs from the on-screen text: a silent cut's lines are written to be read,
-   *  and are dubbed later with lines written to be spoken. Timing still comes from `say`. */
-  speak?: string;
+   *  and are dubbed later with lines written to be spoken. Timing still comes from `say`. `false` keeps the line on
+   *  screen only: it is never spoken, and the narration around it can carry on over it. */
+  speak?: string | false;
   do?: (s: Studio) => Promise<void>;
   camera?: Camera;
   /** Extra seconds held after the narration ends (default 0.35). */
   hold?: number;
   /** Seconds to wait after the line starts before acting, so the eye follows the voice (default 0.3). */
   lead?: number;
+  /** In a cut with a `tempo`: how many musical beats this beat lasts, so cuts land on the music. */
+  beats?: number;
 };
 
-/** Scenes are drawn by the renderer, not recorded: big kinetic text, badges that appear as they are named, the closing card. */
-export type SceneKind = 'kinetic' | 'badges' | 'cta';
+/**
+ * Scenes are drawn by the renderer, not recorded: big kinetic text, badges that appear as they are named, the closing
+ * card; and for launch-style videos, words slammed in on the beat (punch), a terminal, a code editor, feature cards and
+ * one recording shown in several formats.
+ */
+export type SceneKind = 'kinetic' | 'badges' | 'cta' | 'punch' | 'terminal' | 'code' | 'cards' | 'formats';
+
+/** A chapter's entrance: a hard cut (default), a whip pan, a zoom through, or a white flash. */
+export type Transition = 'cut' | 'whip' | 'zoom' | 'flash';
 
 /** What a scene draws besides the narration. Words are matched case-insensitively against the spoken words. */
 export type SceneProps = {
@@ -34,6 +44,19 @@ export type SceneProps = {
   tagline?: { text: string; after: string };
   /** cta: the line under the name on the closing card (the links come from brand.links). */
   line?: string;
+  /** cta: a command shown in a pill on the closing card, e.g. 'npx showpilot'. */
+  command?: string;
+  /** punch: words struck through as they land, e.g. ['timeline']. */
+  strike?: string[];
+  /** terminal: the session, line by line. '$ ' lines are typed commands, '> ' lines typed prompts, '✓ ' lines
+   *  ticked results, and other lines output that appears at once. code: the file's text. */
+  lines?: string[];
+  /** terminal, code: the window's title, e.g. 'zsh' or 'cuts/launch.ts'. cards, formats: a heading over them. */
+  title?: string;
+  /** cards: shown one after another, spread over the scene. */
+  cards?: { title: string; sub?: string; kicker?: string }[];
+  /** formats: the frames the b-roll is shown in, each with a label. */
+  formats?: { shape: 'landscape' | 'vertical' | 'square'; label: string }[];
 };
 
 export type Chapter = {
@@ -53,15 +76,41 @@ export type Chapter = {
   broll?: (s: Studio) => Promise<void>;
   /** Lets the app's service worker run, so its offline notices can be shown (recordings block it otherwise). */
   offline?: boolean;
+  /** How the chapter comes in (default 'cut'). */
+  transition?: Transition;
+  /** Recorded chapters: the window tilted in 3D by about this many degrees, easing towards flat. */
+  tilt?: number;
+  /** Recorded chapters: a short line shown large at the start, e.g. 'It drives your real app'. */
+  headline?: string;
+  /** Recorded chapters in a cut with a `tempo`: how many musical beats the chapter lasts; the take is played faster or
+   *  slower to fit. */
+  fit?: number;
   beats: Beat[];
 };
 
 /** Timing of a scene chapter, in seconds: a lead-in, each line followed by its hold (default gap), and a tail. */
 export const SCENE = { lead: 0.5, gap: 0.45, tail: 0.8 };
+/** In a cut with a tempo, scenes are exactly their beats long, so every chapter starts on the music's grid. */
+const TEMPO_SCENE = { lead: 0, gap: 0, tail: 0 };
+
+/** A scene's timing: SCENE, or no padding at all in a cut with a tempo. */
+export const sceneTiming = (cut: Pick<Cut, 'tempo'>) => (cut.tempo ? TEMPO_SCENE : SCENE);
 
 /** How long a scene chapter runs, given the spoken length of each beat's line. */
-export const sceneSeconds = (beats: Beat[], spoken: (beatIndex: number) => number) =>
-  SCENE.lead + beats.reduce((t, b, i) => t + spoken(i) + (b.hold ?? SCENE.gap), 0) + SCENE.tail;
+export const sceneSeconds = (beats: Beat[], spoken: (beatIndex: number) => number, timing = SCENE) =>
+  timing.lead + beats.reduce((t, b, i) => t + spoken(i) + (timing === SCENE ? (b.hold ?? SCENE.gap) : 0), 0) + timing.tail;
+
+/** Seconds in one musical beat at the cut's tempo. */
+export const beatSeconds = (cut: Pick<Cut, 'tempo'>) => 60 / cut.tempo!.bpm;
+
+/**
+ * How many musical beats a recorded chapter lasts in a cut with a tempo: its `fit`, else the sum of its beats' `beats`
+ * when every beat has one; undefined when neither says (the take is then rounded up to whole beats).
+ */
+export const chapterBeats = (c: Chapter) => c.fit ?? (c.beats.length && c.beats.every((b) => b.beats) ? c.beats.reduce((n, b) => n + b.beats!, 0) : undefined);
+
+/** A beat's length set in musical beats (`beats`, in a cut with a tempo), in seconds; undefined otherwise. */
+export const tempoSeconds = (cut: Pick<Cut, 'tempo'>, b: Beat) => (cut.tempo && b.beats ? b.beats * beatSeconds(cut) : undefined);
 
 export type Cut = {
   id: string;
@@ -78,6 +127,10 @@ export type Cut = {
   layout?: Layout;
   /** This video's size, instead of the config's `size`. */
   size?: '1080p' | '4k';
+  /** The music's tempo, for cuts timed to it: beats and scenes are sized in musical beats (`beats`, `fit`). */
+  tempo?: { bpm: number };
+  /** Sound effects: whooshes on transitions, impacts on punched words, clicks on clicks. */
+  sfx?: boolean;
 };
 
 export const cut = (c: Cut): Cut => c;
@@ -94,7 +147,7 @@ export const voiceoverId = (chapterIndex: number) => `c${String(chapterIndex + 1
 export function narratedLines(cut: Cut): { id: string; say: string }[] {
   return cut.chapters.flatMap((c, ci) => [
     ...(c.voiceover ? [{ id: voiceoverId(ci), say: c.voiceover }] : []),
-    ...(c.speed ? [] : c.beats.flatMap((b, bi) => (b.say ? [{ id: beatId(ci, bi), say: b.speak ?? b.say }] : []))),
+    ...(c.speed ? [] : c.beats.flatMap((b, bi) => (b.say && b.speak !== false ? [{ id: beatId(ci, bi), say: b.speak ?? b.say }] : []))),
   ]);
 }
 
@@ -114,3 +167,6 @@ export function readSeconds(say: string): number {
 
 /** The length of a line before (or without) narration: reading time in silent cuts, speaking time otherwise. */
 export const lineSeconds = (cut: Cut, say: string) => (cut.silent ? readSeconds(say) : estimateSeconds(say));
+
+/** How long a beat lasts before (or without) narration: its musical length, else its line's reading or speaking time. */
+export const beatLength = (cut: Cut, b: Beat) => tempoSeconds(cut, b) ?? lineSeconds(cut, b.say ?? '');

@@ -4,7 +4,7 @@ import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } fr
 import type { Brand, ChapterPlan } from '../plan';
 import { Wordmark } from './Brand';
 import { isTall, useGeometry } from './layout';
-import { C, FONT } from './theme';
+import { C, FONT, MONO } from './theme';
 
 const matches = (word: string, list: string[]) => list.some((k) => word.toLowerCase().includes(k.toLowerCase()));
 
@@ -100,12 +100,23 @@ export function CtaScene({ plan, brand }: { plan: ChapterPlan; brand: Brand }) {
   const end = interpolate(frame, [plan.frames - 30, plan.frames], [1, 0], { extrapolateLeft: 'clamp' });
   const strip = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
   const tall = isTall(useGeometry());
+  const command = plan.props?.command;
+  const c = spring({ frame: frame - 24, fps, config: { damping: 15 } });
+  const typed = command ? command.slice(0, Math.floor(interpolate(frame, [30, 30 + command.length * 2.2], [0, command.length], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }))) : '';
   return (
     <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', opacity: end }}>
+      <AbsoluteFill style={{ background: `radial-gradient(40% 32% at 50% 42%, ${C.accentGlow}, transparent 70%)`, opacity: s }} />
       <div style={{ transform: `scale(${0.8 + 0.2 * s})`, opacity: s }}>
         <Wordmark brand={brand} />
       </div>
-      {plan.props?.line && <div style={{ marginTop: 34, font: `500 44px ${FONT}`, color: C.muted, opacity: s }}>{plan.props.line}</div>}
+      {plan.props?.line && <div style={{ marginTop: 34, font: `500 44px ${FONT}`, color: C.muted, opacity: s, textAlign: 'center', padding: '0 60px' }}>{plan.props.line}</div>}
+      {command && (
+        <div style={{ marginTop: 56, opacity: c, transform: `translateY(${(1 - c) * 24}px)`, padding: '22px 40px', borderRadius: 18, background: 'rgba(8,14,26,0.9)', border: `2px solid ${C.accent}`, boxShadow: `0 0 50px ${C.accentGlow}`, font: `600 ${tall ? 40 : 46}px ${MONO}`, color: C.ink }}>
+          <span style={{ color: C.accent }}>$ </span>
+          {typed}
+          <span style={{ display: 'inline-block', width: '0.55em', height: '1em', verticalAlign: '-0.12em', marginLeft: 4, background: C.accent, opacity: Math.floor(frame / 16) % 2 ? 0.2 : 0.9 }} />
+        </div>
+      )}
       <div style={{ marginTop: 70, display: 'flex', flexDirection: tall ? 'column' : 'row', alignItems: 'center', gap: 30, opacity: l, transform: `translateY(${(1 - l) * 30}px)` }}>
         {(brand.links ?? []).map(({ label, url }) => (
           <div key={label} style={{ padding: '22px 34px', borderRadius: 18, border: `2px solid ${C.border}`, background: 'rgba(15,42,61,0.7)' }}>
