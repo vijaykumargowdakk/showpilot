@@ -1,4 +1,4 @@
-// The showcase's soundtrack, synthesized from scratch so it needs no licence: 60 s of melodic electronic music at
+// The showcase's soundtrack, synthesized from scratch so it needs no licence: 84 s of melodic electronic music at
 // 120 BPM in A minor, arranged to the showcase cut's chapters (beat numbers below). Plain Node, no dependencies.
 //   node examples/showcase/music/make-track.mjs     → examples/showcase/assets/showpilot-theme.wav (+ .mp3 with ffmpeg)
 import { spawnSync } from 'node:child_process';
@@ -9,16 +9,18 @@ import { fileURLToPath } from 'node:url';
 const RATE = 44100;
 const BPM = 120;
 const BEAT = 60 / BPM;
-const SECONDS = 60;
+const SECONDS = 84;
 const N = Math.round(SECONDS * RATE);
 const L = new Float32Array(N);
 const R = new Float32Array(N);
 const send = new Float32Array(N); // to the reverb
 
 // Sections, in beats (the cut's chapters): what plays where.
-const S = { intro: [0, 12], dropA: [12, 24], code: [24, 36], app: [36, 56], cards: [56, 68], formats: [68, 80], brk: [80, 92], dropB: [92, 100], outro: [100, 120] };
+// Light sections keep the groove but drop the claps and extra hats, so the narrated version has room for the voice.
+const S = { intro: [0, 12], dropA: [12, 24], what: [24, 34], how: [34, 50], code: [50, 62], app: [62, 82], voice: [82, 98], cards: [98, 110], formats: [110, 122], whatfor: [122, 130], brk: [130, 142], dropB: [142, 150], outro: [150, 168] };
 const inS = (b, ...names) => names.some((n) => b >= S[n][0] && b < S[n][1]);
-const groove = (b) => inS(b, 'dropA', 'code', 'app', 'cards', 'formats', 'dropB') || (inS(b, 'outro') && b < 108);
+const groove = (b) => inS(b, 'dropA', 'what', 'how', 'code', 'app', 'voice', 'cards', 'formats', 'whatfor', 'dropB') || (inS(b, 'outro') && b < 158);
+const light = (b) => inS(b, 'what', 'code', 'voice');
 
 let seed = 1;
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 31) - 1;
@@ -143,19 +145,19 @@ function pluck(m, len, bright) {
 }
 
 // --- Arrangement ---
-for (let b = 0; b < 120; b++) {
+for (let b = 0; b < 166; b++) {
   const c = chordAt(b);
   // Kick on every beat in the grooves; claps on 2 and 4; hats on the off-beats, open hats in the big sections.
   if (groove(b)) add(b, kick(), 0.62);
-  if (groove(b) && b % 2 === 1 && !inS(b, 'code')) add(b, clap(), 0.4, 0.1, 0.35);
+  if (groove(b) && b % 2 === 1 && !light(b)) add(b, clap(), 0.4, 0.1, 0.35);
   if (groove(b) || (inS(b, 'intro') && b >= 4) || inS(b, 'brk')) add(b + 0.5, hat(false), inS(b, 'intro', 'brk') ? 0.12 : 0.2, 0.3);
-  if (inS(b, 'app', 'cards', 'formats', 'dropB')) add(b + 0.5, hat(true), 0.09, -0.3);
-  if (groove(b) && inS(b, 'app', 'cards', 'formats', 'dropB')) add(b + 0.25, hat(false), 0.08, 0.4);
+  if (inS(b, 'how', 'app', 'cards', 'formats', 'whatfor', 'dropB')) add(b + 0.5, hat(true), 0.09, -0.3);
+  if (groove(b) && inS(b, 'app', 'cards', 'formats', 'whatfor', 'dropB')) add(b + 0.25, hat(false), 0.08, 0.4);
   // Bass: eighth notes on the root, ducked by the kick (each note starts after it).
   if (groove(b)) for (const e of [0.12, 0.5]) add(b + e, bass(c.root + (e === 0.5 && b % 4 === 3 ? 12 : 0), e === 0.12 ? 0.36 : 0.45), 0.42);
   // The pad, once a bar; its filter opens through the intro and the breakdown.
   if (b % 4 === 0) {
-    const open = inS(b, 'intro') ? 500 + (b / 12) * 1500 : inS(b, 'brk') ? 900 + ((b - 80) / 12) * 1800 : inS(b, 'outro') ? 1600 - ((b - 100) / 20) * 1000 : 2400;
+    const open = inS(b, 'intro') ? 500 + (b / 12) * 1500 : inS(b, 'brk') ? 900 + ((b - 130) / 12) * 1800 : inS(b, 'outro') ? 1600 - ((b - 150) / 18) * 1000 : light(b) ? 1700 : 2400;
     add(b, pad(c.notes, 4, open), groove(b) ? 0.2 : 0.46, 0, 0.5);
   }
   // Sixteenth-note arpeggio over the chord.
@@ -163,7 +165,7 @@ for (let b = 0; b < 120; b++) {
     const notes = [...c.notes, c.notes[0] + 12];
     for (let k = 0; k < 4; k++) {
       const m = notes[(b * 4 + k) % notes.length] + 12;
-      const quiet = inS(b, 'intro') ? 0.08 + (b / 12) * 0.06 : inS(b, 'outro') ? 0.12 * Math.max(0, 1 - (b - 100) / 18) : inS(b, 'brk') ? 0.12 : 0.09;
+      const quiet = inS(b, 'intro') ? 0.08 + (b / 12) * 0.06 : inS(b, 'outro') ? 0.12 * Math.max(0, 1 - (b - 150) / 16) : inS(b, 'brk') ? 0.12 : 0.09;
       add(b + k / 4, pluck(m, 0.2, inS(b, 'intro') ? 1200 + b * 120 : 2600), quiet, k % 2 ? 0.45 : -0.45, 0.4);
     }
   }
@@ -173,14 +175,14 @@ const PHRASE = [
   [0, 76, 1], [1, 74, 0.5], [1.5, 72, 0.5], [2, 71, 1], [3, 72, 1],
   [4, 69, 1.5], [5.5, 67, 0.5], [6, 69, 2],
 ];
-for (const start of [56, 64, 72, 92]) for (const [o, m, len] of PHRASE) add(start + o, pluck(m, len * BEAT + 0.15, 3200), 0.17, 0.05, 0.55);
+for (const start of [98, 106, 114, 142]) for (const [o, m, len] of PHRASE) add(start + o, pluck(m, len * BEAT + 0.15, 3200), 0.17, 0.05, 0.55);
 // Risers into the drops, crashes and booms on them.
 add(8, riser(4), 0.32, 0, 0.3);
-add(88, riser(4), 0.36, 0, 0.3);
-for (const b of [12, 36, 56, 92]) add(b, crash(), 0.16, 0.2, 0.4);
-for (const b of [12, 92, 100]) add(b, boom(), 0.55, 0, 0.2);
+add(138, riser(4), 0.36, 0, 0.3);
+for (const b of [12, 34, 62, 98, 122, 142]) add(b, crash(), 0.16, 0.2, 0.4);
+for (const b of [12, 122, 142, 150]) add(b, boom(), 0.55, 0, 0.2);
 // Clap roll into the second drop.
-for (let k = 0; k < 8; k++) add(90 + k / 4, clap(), 0.12 + k * 0.03, 0, 0.3);
+for (let k = 0; k < 8; k++) add(140 + k / 4, clap(), 0.12 + k * 0.03, 0, 0.3);
 
 // --- Reverb (a small Schroeder network on the send) and master ---
 function reverb(x, side) {

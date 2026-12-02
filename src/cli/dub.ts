@@ -33,6 +33,7 @@ const clips = lineSlots(cut, plan).map((s) => {
 const timed = fit(clips);
 const summary = report(timed);
 const output = path.join(dir, `${cut.id}-voiced.mp4`);
-mixOnto(video, timed, plan.frames / plan.fps, output, music);
+const fx = path.join(dir, `${cut.id}-sfx.wav`);
+mixOnto(video, timed, plan.frames / plan.fps, output, music, existsSync(fx) ? fx : undefined);
 writeFileSync(path.join(dir, `${cut.id}-voiced.srt`), toSrt(voicedCues(timed)));
 console.log(`${summary}\n→ ${output}\n→ ${path.join(dir, `${cut.id}-voiced.srt`)}`);

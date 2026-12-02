@@ -11,8 +11,9 @@ export type Camera = 'auto' | 'wide' | { focus: Box | ((s: Studio) => Promise<Bo
 export type Beat = {
   say?: string;
   /** What the narrator says, when it differs from the on-screen text: a silent cut's lines are written to be read,
-   *  and are dubbed later with lines written to be spoken. Timing still comes from `say`. */
-  speak?: string;
+   *  and are dubbed later with lines written to be spoken. Timing still comes from `say`. `false` keeps the line on
+   *  screen only: it is never spoken, and the narration around it can carry on over it. */
+  speak?: string | false;
   do?: (s: Studio) => Promise<void>;
   camera?: Camera;
   /** Extra seconds held after the narration ends (default 0.35). */
@@ -146,7 +147,7 @@ export const voiceoverId = (chapterIndex: number) => `c${String(chapterIndex + 1
 export function narratedLines(cut: Cut): { id: string; say: string }[] {
   return cut.chapters.flatMap((c, ci) => [
     ...(c.voiceover ? [{ id: voiceoverId(ci), say: c.voiceover }] : []),
-    ...(c.speed ? [] : c.beats.flatMap((b, bi) => (b.say ? [{ id: beatId(ci, bi), say: b.speak ?? b.say }] : []))),
+    ...(c.speed ? [] : c.beats.flatMap((b, bi) => (b.say && b.speak !== false ? [{ id: beatId(ci, bi), say: b.speak ?? b.say }] : []))),
   ]);
 }
 

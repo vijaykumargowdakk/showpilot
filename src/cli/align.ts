@@ -83,7 +83,8 @@ if (!clips.length) throw new Error('No line was found in the recording. Was it r
 const timed = fit(clips);
 const summary = report(timed);
 const output = path.join(dir, `${cut.id}-voiced.mp4`);
-mixOnto(video, timed, plan.frames / plan.fps, output, music);
+const fx = path.join(dir, `${cut.id}-sfx.wav`);
+mixOnto(video, timed, plan.frames / plan.fps, output, music, existsSync(fx) ? fx : undefined);
 writeFileSync(path.join(dir, `${cut.id}-voiced.srt`), toSrt(voicedCues(timed)));
 console.log(`Lines found from the ${how}. ${summary}`);
 if (missing.length) console.log(`  ! not found in the take (left silent): ${missing.join(', ')}`);

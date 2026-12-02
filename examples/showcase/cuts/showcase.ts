@@ -1,4 +1,4 @@
-// Showpilot's own launch video (about 60 s, no narrator): cut to an original track at 120 BPM, with words slammed in
+// Showpilot's own launch video (about 80 s): cut to an original track at 120 BPM, with words slammed in
 // on the beat, a terminal, a code editor, the real app (examples/hello, a fictional to-do app), feature cards and the
 // formats it renders. The track is made by music/make-track.mjs; `showcase-vertical` is the same video at 9:16.
 // npx showpilot record showcase && npx showpilot render showcase
@@ -45,7 +45,7 @@ export const chapters: Chapter[] = [
     props: {
       title: 'your AI assistant',
       lines: [
-        '> Make a 60-second launch video for Showpilot.',
+        '> Make a launch video for Showpilot.',
         'Reading the codebase and its tests…',
         '✓ Wrote the script: cuts/launch.ts',
         '$ npx showpilot make launch',
@@ -58,15 +58,36 @@ export const chapters: Chapter[] = [
   {
     ...scene('Made itself', 'punch', [
       beat({ say: 'This video *made itself.*', beats: 4 }),
-      beat({ say: 'No screen recorder.', beats: 3 }),
-      beat({ say: 'No timeline.', beats: 2 }),
-      beat({ say: 'No editing.', beats: 3 }),
+      beat({ say: 'No screen recorder.', speak: 'No screen recorder. No timeline. No editing.', beats: 3 }),
+      beat({ say: 'No timeline.', speak: false, beats: 2 }),
+      beat({ say: 'No editing.', speak: false, beats: 3 }),
     ], { props: { highlight: ['made', 'itself'], strike: ['recorder', 'timeline', 'editing'] } }),
     transition: 'flash',
   },
 
   {
-    ...scene('The script', 'code', [beat({ say: 'Your AI writes the *script.*', beats: 12 })], {
+    ...scene('What it is', 'punch', [beat({ say: 'A *script* in. A product video out.', speak: 'Showpilot turns a short script into a polished product video.', beats: 10 })], {
+      props: { highlight: ['script', 'video'] },
+    }),
+    transition: 'zoom',
+  },
+
+  {
+    ...scene('How it works', 'cards', [beat({ say: 'How it works.', speak: 'Your AI assistant writes the script. Showpilot drives your real app, directs the camera, and renders the video.', beats: 16 })], {
+      props: {
+        cards: [
+          { kicker: '1 · Script', title: 'Your AI writes it', sub: 'It already knows your codebase' },
+          { kicker: '2 · Record', title: 'Drives your real app', sub: 'Clicks and types like a person' },
+          { kicker: '3 · Direct', title: 'Plans every shot', sub: 'Camera, cursor, keycaps, callouts' },
+          { kicker: '4 · Render', title: 'Finishes the video', sub: 'Voice, music, subtitles, chapters' },
+        ],
+      },
+    }),
+    transition: 'whip',
+  },
+
+  {
+    ...scene('The script', 'code', [beat({ say: 'Your AI writes the *script.*', speak: "It's plain TypeScript. Change anything you like.", beats: 12 })], {
       props: { title: 'cuts/launch.ts', highlight: ['AI', 'script'], lines: SCRIPT.split('\n') },
     }),
     transition: 'whip',
@@ -74,8 +95,9 @@ export const chapters: Chapter[] = [
 
   {
     ...chapter('It drives your real app', [
-      beat({ beats: 5, do: async (s) => s.type(s.page.getByLabel('New task'), 'Record the launch video') }),
+      beat({ say: 'It drives your real app.', speak: 'Then it drives your real app, like a person.', beats: 5, do: async (s) => s.type(s.page.getByLabel('New task'), 'Record the launch video') }),
       beat({
+        say: 'The camera follows every click.',
         beats: 4,
         do: async (s) => {
           await s.press('Enter');
@@ -84,6 +106,7 @@ export const chapters: Chapter[] = [
         },
       }),
       beat({
+        say: 'Callouts point at what matters.',
         beats: 6,
         do: async (s) => {
           await s.click(s.page.getByRole('button', { name: 'Open', exact: true }));
@@ -100,13 +123,14 @@ export const chapters: Chapter[] = [
   },
 
   {
-    ...scene('Everything a launch needs', 'cards', [beat({ say: 'Everything a launch needs.', beats: 12 })], {
+    ...scene('Narrator on or off', 'cards', [beat({ say: 'Narrator on. *Or off.*', speak: 'Pick an AI narrator by ear, read it in your own voice, or go silent with subtitles. Music dips under the voice.', beats: 16 })], {
       props: {
+        highlight: ['off'],
         cards: [
-          { kicker: 'Camera', title: 'Zooms onto every click', sub: 'Glide cursor, keycaps, callouts' },
-          { kicker: 'Voice', title: 'A narrator on your machine', sub: 'Or your own voice, or subtitles' },
-          { kicker: 'Music', title: 'Cut to the beat', sub: 'Transitions and sound, timed to the track' },
-          { kicker: 'Script', title: 'Plain TypeScript', sub: 'Your AI writes it, you own it' },
+          { kicker: 'AI voice', title: 'A narrator you pick', sub: 'From samples, on your own machine' },
+          { kicker: 'Your voice', title: 'Read along', sub: 'Each line is placed for you' },
+          { kicker: 'No voice', title: 'Subtitles', sub: 'Paced for reading, with an .srt' },
+          { kicker: 'Music', title: 'Your track', sub: 'Dips while the narrator speaks' },
         ],
       },
     }),
@@ -114,7 +138,21 @@ export const chapters: Chapter[] = [
   },
 
   {
-    ...scene('Every format', 'formats', [beat({ say: 'One script. *Every format.*', beats: 12 })], {
+    ...scene('Built for launches', 'cards', [beat({ say: 'Everything a launch needs.', speak: false, beats: 12 })], {
+      props: {
+        cards: [
+          { kicker: 'Camera', title: 'Zooms onto every click', sub: 'Glide cursor, keycaps, callouts' },
+          { kicker: 'Motion', title: 'Cut to the beat', sub: 'Transitions and sound, on the music' },
+          { kicker: 'Extras', title: 'Thumbnails and chapters', sub: 'From the same script' },
+          { kicker: 'Re-shoot', title: 'One command', sub: 'After every UI change' },
+        ],
+      },
+    }),
+    transition: 'zoom',
+  },
+
+  {
+    ...scene('Every format', 'formats', [beat({ say: 'One script. *Every format.*', speak: 'One script makes landscape, 4K and vertical videos.', beats: 12 })], {
       broll: inUse,
       props: {
         highlight: ['format'],
@@ -124,29 +162,39 @@ export const chapters: Chapter[] = [
         ],
       },
     }),
-    transition: 'zoom',
+    transition: 'whip',
   },
 
   {
-    ...scene('Run it again', 'terminal', [beat({ say: 'Changed the UI? *Run it again.*', beats: 12 })], {
+    ...scene('What for', 'punch', [
+      beat({ say: 'Launches.', speak: 'Launches, walkthroughs, tutorials, release notes.', beats: 2 }),
+      beat({ say: 'Walkthroughs.', speak: false, beats: 2 }),
+      beat({ say: 'Tutorials.', speak: false, beats: 2 }),
+      beat({ say: '*Release notes.*', speak: false, beats: 2 }),
+    ], { props: { highlight: ['release', 'notes'] } }),
+    transition: 'flash',
+  },
+
+  {
+    ...scene('Run it again', 'terminal', [beat({ say: 'Changed the UI? *Run it again.*', speak: 'Changed your UI? Run one command, and the whole video is made again.', beats: 12 })], {
       props: {
         title: 'zsh',
         highlight: ['again'],
-        lines: ['$ npx showpilot make launch', '✓ check    5 chapters, 60 s', '✓ record   the real app, every take', '✓ render   1080p60, subtitles, chapters', '✓ out/launch/launch.mp4'],
+        lines: ['$ npx showpilot make launch', '✓ check    13 chapters, 81 s', '✓ record   the real app, every take', '✓ render   1080p60, subtitles, chapters', '✓ out/launch/launch.mp4'],
       },
     }),
     transition: 'whip',
   },
 
   {
-    ...scene('Yours', 'punch', [beat({ say: 'Free.', beats: 2 }), beat({ say: 'Open source.', beats: 2 }), beat({ say: '*Yours.*', beats: 4 })], {
+    ...scene('Yours', 'punch', [beat({ say: 'Free.', speak: 'Free, and open source.', beats: 2 }), beat({ say: 'Open source.', speak: false, beats: 2 }), beat({ say: '*Yours.*', speak: false, beats: 4 })], {
       props: { highlight: ['yours'] },
     }),
     transition: 'flash',
   },
 
   {
-    ...scene('Showpilot', 'cta', [beat({ beats: 12 })], {
+    ...scene('Showpilot', 'cta', [beat({ say: 'Showpilot', speak: 'Showpilot. Product videos that film themselves.', beats: 12 })], {
       props: { line: 'Product videos that film themselves.', command: 'npx showpilot' },
     }),
     transition: 'zoom',
