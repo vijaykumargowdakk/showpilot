@@ -5,7 +5,8 @@ import { cutProblems } from '../config';
 import { OUT } from '../paths.mjs';
 import { beat, chapter, cut, scene, type Chapter, type Cut } from '../recorder/script';
 import { codeChars, spread, terminalTimeline } from './motion';
-import { chapterSfx, planCut } from './plan';
+import { chapterSfx, launchDefaults, planCut } from './plan';
+import { section } from './theme';
 
 describe('terminal timeline', () => {
   it('types commands and prompts, then shows results a moment apart', () => {
@@ -111,5 +112,54 @@ describe('cut values', () => {
     expect(cutProblems({ ...base, tempo: { bpm: 0 } })[0]).toMatch(/^tempo.bpm/);
     expect(cutProblems({ ...base, chapters: [scene('A', 'punch', [beat({ say: 'Hi', beats: -1 })])] })[0]).toMatch(/beat 1: beats/);
     expect(cutProblems({ ...base, chapters: [{ ...chapter('A', []), fit: Number.NaN }] })[0]).toMatch(/fit is a number/);
+  });
+});
+
+describe('the launch style (the default)', () => {
+  const brand = { name: 'Taskly' };
+  const c = cut({
+    id: 'style',
+    title: 'Style',
+    silent: true,
+    chapters: [
+      scene('One', 'kinetic', [beat({ say: 'Hello there.' })]),
+      scene('Two', 'punch', [beat({ say: 'Fast.' })]),
+      { ...scene('Three', 'cta', [beat({ say: 'Bye.' })]), transition: 'cut' },
+      scene('Four', 'badges', [beat({ say: 'Yes.' })], { props: { badges: [{ word: 'yes', title: 'Yes' }] } }),
+    ],
+  });
+
+  it('adds transitions after the first chapter, keeping any the cut sets, and turns sound effects on', () => {
+    const plan = planCut(c, brand, 'landscape', 'launch');
+    expect(plan.style).toBe('launch');
+    expect(plan.chapters.map((ch) => ch.transition)).toEqual([undefined, 'whip', 'cut', 'whip']);
+    expect(plan.chapters.every((ch) => Array.isArray(ch.sfx))).toBe(true);
+    expect(plan.chapters[1].sfx?.[0]).toMatchObject({ f: 0, kind: 'whoosh' });
+  });
+
+  it('leaves a cut alone in the classic style, and keeps sfx: false in the launch style', () => {
+    const classic = planCut(c, brand, 'landscape', 'classic');
+    expect(classic.chapters.map((ch) => ch.transition)).toEqual([undefined, undefined, 'cut', undefined]);
+    expect(classic.chapters.every((ch) => !ch.sfx)).toBe(true);
+    expect(planCut({ ...c, sfx: false }, brand, 'landscape', 'launch').chapters.every((ch) => !ch.sfx)).toBe(true);
+  });
+
+  it('shows recorded chapters tilted, with their title as a headline', () => {
+    const d = launchDefaults(cut({ id: 'r', title: 'R', chapters: [chapter('Adding tasks', []), { ...chapter('Filters', []), tilt: 0, headline: 'Find anything' }] }));
+    expect(d.chapters.map((ch) => [ch.tilt, ch.headline])).toEqual([[8, 'Adding tasks'], [0, 'Find anything']]);
+    expect(launchDefaults({ ...d, chapterTitles: true, chapters: [chapter('Adding tasks', [])] }).chapters[0].headline).toBeUndefined();
+  });
+});
+
+describe('the built-in music', () => {
+  it('builds up, grooves with lighter stretches, and ends with an outro', () => {
+    const total = 160;
+    expect(section(0, total)).toBe('intro');
+    expect(section(16, total)).toBe('groove');
+    expect(section(16 + 50, total)).toBe('light');
+    expect(section(16 + 64, total)).toBe('groove');
+    expect(section(total - 1, total)).toBe('outro');
+    expect(section(0, 32)).toBe('intro');
+    expect(section(8, 32)).toBe('groove');
   });
 });

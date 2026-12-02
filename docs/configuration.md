@@ -20,7 +20,8 @@ export default defineConfig({
   },
   voice: { mix: { am_fenrir: 0.7, am_eric: 0.3 }, speed: 0.92, energy: 1 },
   lexicon: 'lexicon.json',
-  music: 'assets/track.mp3',      // or { file: 'assets/track.mp3', volume: -3 }
+  music: 'assets/track.mp3',      // or { file: 'assets/track.mp3', volume: -3 }, or false for none
+  style: 'launch',                // the default; or 'classic'
   size: '4k',                     // or '1080p' (the default)
   layout: 'vertical-phone',       // or 'vertical-desktop', or 'landscape' (the default)
 });
@@ -61,8 +62,13 @@ file names). Subtitles keep the written form. See [voice](voice.md#pronunciation
 
 ## `music`
 
-A music file (MP3, WAV, M4A, or anything ffmpeg reads), relative to the project, played under the whole video.
-Showpilot doesn't come with any music: use a track you have the rights to.
+A music file (MP3, WAV, M4A, or anything ffmpeg reads), relative to the project, played under the whole video. Use a
+track you have the rights to.
+
+Without `music`, a video in the launch style (the default) gets **Showpilot's built-in music**: an original electronic
+track at 120 BPM, synthesized for that video's length, with a build-up, a drop, lighter stretches and an outro that
+ends with the video. Nothing needs licensing, and it is the same on every render. `music: false` turns music off; the
+classic style has none unless you set it.
 
 - It **loops** if it is shorter than the video, **fades in** over 1.5 s and **fades out** over the last 3 s.
 - Under narration it sits at about -24 LUFS, well below the voice (-16), and **dips** a further 12 dB while the
@@ -112,6 +118,17 @@ vertical Short of the same app: `cut({ id: 'short', layout: 'vertical-phone', â€
 shape and writes it into the brief; `showpilot script` and AI assistants put it in the cut.
 
 `showpilot check <cut>` prints the video's size and layout, and stops on a `layout` or `size` it doesn't know.
+
+## `style`
+
+How videos look and sound by default. A cut can set its own (`cut({ style: 'classic', â€¦ })`).
+
+- `'launch'` (the default): music (yours, or the built-in track), sound effects, a whip or zoom transition into each
+  chapter, recorded chapters shown as tilted 3D shots with their title as a headline, and a dot-grid background. Each
+  can still be changed per chapter (`transition: 'cut'`, `tilt: 0`, `headline`) or per cut (`sfx: false`), and
+  `music: false` turns the music off. Cut to the music's beat (`tempo`), with the launch scenes, it is the style of
+  Showpilot's own showcase: see [launch-style videos](writing-cuts.md#launch-style-videos-cut-to-music).
+- `'classic'`: calm and paced by the narration, in a flat window, with no music or effects unless you set them.
 
 ## Environment variables
 

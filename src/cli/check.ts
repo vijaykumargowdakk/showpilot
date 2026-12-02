@@ -6,6 +6,7 @@ import { loadConfig, loadCut, musicOf, videoOf } from '../config';
 import { formatLength, readBrief } from '../guide/brief';
 import { PROJECT } from '../paths.mjs';
 import { geometryFor } from '../video/geometry';
+import { THEME_BPM } from '../video/theme';
 import { beatLength, beatSeconds, chapterBeats, lineSeconds, narratedLines } from '../recorder/script';
 
 const config = await loadConfig();
@@ -19,7 +20,8 @@ const { OUT } = geometryFor(video.layout);
 const k = video.size === '4k' ? 2 : 1;
 console.log(
   `App: ${config.app.serve ? `serves ${config.app.serve}` : config.app.url}   Brand: ${config.brand.name}` +
-    `   Video: ${OUT.w * k}×${OUT.h * k}, ${video.layout}${music ? `   Music: ${path.relative(PROJECT, music.file)}` : ''}\n`,
+    `   Video: ${OUT.w * k}×${OUT.h * k}, ${video.layout}, ${video.style} style` +
+    `   Music: ${music ? path.relative(PROJECT, music.file) : config.music === false || video.style === 'classic' ? 'none' : 'built-in'}\n`,
 );
 let total = 0;
 cut.chapters.forEach((c, i) => {
@@ -43,6 +45,7 @@ cut.chapters.forEach((c, i) => {
   if (cut.tempo && c.kind !== 'scene' && !chapterBeats(c)) console.log(`      ~ its length comes from the recording, rounded up to whole beats; give it fit: <beats> (or beats on every beat) to set it`);
   if (!cut.tempo && (c.fit || c.beats.some((b) => b.beats))) problems.push(`chapter ${i + 1}: beats and fit are counted in musical beats; set tempo: { bpm } on the cut`);
 });
+if (cut.tempo && !music && config.music !== false && video.style === 'launch' && cut.tempo.bpm !== THEME_BPM) problems.push(`tempo is ${cut.tempo.bpm} BPM but the built-in music is ${THEME_BPM}: set tempo: { bpm: ${THEME_BPM} }, or your own music`);
 if (!cut.silent && !config.voice) problems.push('this cut is narrated but showpilot.config.ts has no voice (or make the cut silent: true)');
 if (cut.thumbnail && !cut.chapters[cut.thumbnail.chapter - 1]) problems.push(`thumbnail.chapter ${cut.thumbnail.chapter} does not exist`);
 console.log(

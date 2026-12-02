@@ -316,7 +316,7 @@ export function CutVideo({ plan, clean = false }: CutProps) {
     <GeometryContext.Provider value={geometryFor(plan.layout)}>
     <AbsoluteFill style={{ ...themeVars(plan.brand.accent), background: C.bg0 }}>
       <Background />
-      <BeatGlow bpm={plan.tempo?.bpm} />
+      <BeatGlow bpm={plan.tempo?.bpm} show={!!plan.tempo || plan.style === 'launch'} />
       <MusicPreview plan={plan} />
       <Series>
         {plan.chapters.map((c, i) => (

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Cut } from './recorder/script';
 import { LAYOUTS, type Layout } from './video/geometry';
+import { themeTrack } from './video/theme';
 import { PROJECT } from './paths.mjs';
 
 export type VoiceMix = Record<string, number>;
@@ -44,7 +45,13 @@ export type Config = {
    * Background music under the whole video, relative to the project folder: your own file (nothing is bundled). It
    * loops if shorter than the video, fades in and out, and dips while the narrator speaks. `volume` shifts it in dB.
    */
-  music?: string | { file: string; volume?: number };
+  music?: string | { file: string; volume?: number } | false;
+  /**
+   * 'launch' (default): music (the built-in track unless `music` is set), sound effects, a transition into each
+   * chapter, recorded chapters as tilted 3D shots with their title as a headline. 'classic': calm and narration-paced,
+   * with none of that unless set. A cut can set its own.
+   */
+  style?: Style;
   /**
    * '1080p' (default) or '4k'. 4K records the app at twice the pixel density and renders 3840×2160, so text stays sharp
    * (record again after changing it).
@@ -63,21 +70,26 @@ export type Music = { file: string; volume: number };
 
 export const defineConfig = (c: Config): Config => c;
 
+export const STYLES = ['launch', 'classic'] as const;
+export type Style = (typeof STYLES)[number];
+
 const options = (list: readonly string[]) => list.map((v) => `'${v}'`).join(', ').replace(/, ([^,]*)$/, ' or $1');
 
 export const SIZES = ['1080p', '4k'] as const;
 export type Size = (typeof SIZES)[number];
 
-/** A video's shape and size: the cut's own, else the config's, else landscape 1080p. */
-export const videoOf = (config: Pick<Config, 'layout' | 'size'>, cut?: Pick<Cut, 'layout' | 'size'>): { layout: Layout; size: Size } => ({
+/** A video's shape, size and style: the cut's own, else the config's, else landscape 1080p in the launch style. */
+export const videoOf = (config: Pick<Config, 'layout' | 'size' | 'style'>, cut?: Pick<Cut, 'layout' | 'size' | 'style'>): { layout: Layout; size: Size; style: Style } => ({
   layout: cut?.layout ?? config.layout ?? 'landscape',
   size: cut?.size ?? config.size ?? '1080p',
+  style: cut?.style ?? config.style ?? 'launch',
 });
 
 /** Problems with a `layout` and `size` (from the config or a cut), each a sentence that says what to write instead. */
-export function videoProblems(v: { layout?: unknown; size?: unknown }): string[] {
+export function videoProblems(v: { layout?: unknown; size?: unknown; style?: unknown }): string[] {
   const problems: string[] = [];
   const show = (x: unknown) => (typeof x === 'string' ? `'${x}'` : JSON.stringify(x));
+  if (v.style !== undefined && !STYLES.includes(v.style as Style)) problems.push(`style: ${show(v.style)} isn't a style; use ${options(STYLES)}`);
   if (v.layout !== undefined && !LAYOUTS.includes(v.layout as Layout)) problems.push(`layout: ${show(v.layout)} isn't a layout; use ${options(LAYOUTS)}`);
   if (v.size !== undefined && !SIZES.includes(v.size as Size)) problems.push(`size: ${show(v.size)} isn't a size; use ${options(SIZES)}`);
   return problems;
@@ -93,7 +105,7 @@ export function configProblems(c: Config): string[] {
   const show = (v: unknown) => (typeof v === 'string' ? `'${v}'` : JSON.stringify(v));
   if (c.app.colorScheme !== undefined && c.app.colorScheme !== 'light' && c.app.colorScheme !== 'dark') problems.push(`app.colorScheme: ${show(c.app.colorScheme)} isn't a colour scheme; use 'light' or 'dark'`);
   const m = c.music as unknown;
-  if (m !== undefined && typeof m !== 'string') {
+  if (m !== undefined && m !== false && typeof m !== 'string') {
     const o = m as { file?: unknown; volume?: unknown } | null;
     if (!o || typeof o !== 'object' || typeof o.file !== 'string') problems.push(`music: give a file, e.g. music: 'assets/track.mp3' or music: { file: 'assets/track.mp3', volume: -3 }`);
     else if (o.volume !== undefined && (typeof o.volume !== 'number' || !Number.isFinite(o.volume))) problems.push(`music.volume: ${show(o.volume)} isn't a number of dB, e.g. volume: -3`);
@@ -158,4 +170,15 @@ export function musicOf(c: Config): Music | undefined {
   const resolved = fromProject(file);
   if (!existsSync(resolved)) throw new Error(`music: no file at ${resolved}`);
   return { file: resolved, volume };
+}
+
+/**
+ * The music for a video of `seconds`: the project's own, or in the launch style the built-in track (made to that
+ * length); none in the classic style without `music`, or with `music: false`.
+ */
+export function musicFor(c: Config, cut: Pick<Cut, 'style'>, seconds: number): (Music & { builtIn?: boolean }) | undefined {
+  if (c.music === false) return undefined;
+  const own = musicOf(c);
+  if (own) return own;
+  return videoOf(c, cut).style === 'launch' ? { file: themeTrack(path.join(PROJECT, 'out'), seconds), volume: 0, builtIn: true } : undefined;
 }

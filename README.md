@@ -94,8 +94,9 @@ narrate, record, render) in one go. If something fails, you get a plain sentence
   subtitles paced for reading and an `.srt` file.
 - **Scenes between the takes:** moving text, badges, a closing card, with the app playing behind them.
 - **Landscape, 4K or vertical:** 1080p or 4K for YouTube and your site, and 9:16 for Shorts, Reels and TikTok.
-- **Launch videos cut to music:** words slammed in on the beat, a terminal and code typing themselves, feature
-  cards, whip and zoom transitions, 3D product shots and sound effects, all timed to your track.
+- **Launch style by default:** music (an original built-in track, or yours), words slammed in on the beat, a terminal
+  and code typing themselves, feature cards, whip and zoom transitions, 3D product shots and sound effects. Prefer it
+  calm? `style: 'classic'`.
 - **Everything a launch needs:** chapter titles, a YouTube chapter list, thumbnails, background music that dips while
   the narrator speaks, and `showpilot studio` to watch the whole video in your browser before rendering it.
 

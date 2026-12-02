@@ -37,14 +37,16 @@ export function SceneHeading({ plan, brand, size }: { plan: ChapterPlan; brand: 
   );
 }
 
-/** A soft accent glow that thumps on every musical beat (when the cut has a tempo). */
-export function BeatGlow({ bpm, strength = 1 }: { bpm?: number; strength?: number }) {
+/**
+ * The launch style's background: a fine dot grid drifting slowly, and a soft accent glow that thumps on every musical
+ * beat when the cut has a tempo (and stays still when it hasn't).
+ */
+export function BeatGlow({ bpm, show = !!bpm, strength = 1 }: { bpm?: number; show?: boolean; strength?: number }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  if (!bpm) return null;
-  const period = (60 / bpm) * fps;
-  const phase = (frame % period) / period;
-  const k = Math.exp(-phase * 5) * strength;
+  if (!show) return null;
+  const period = bpm ? (60 / bpm) * fps : 0;
+  const k = bpm ? Math.exp(-((frame % period) / period) * 5) * strength : 0.15;
   // A fine dot grid drifting slowly, fading out towards the edges, under the glow.
   const drift = (frame * 0.25) % 48;
   return (

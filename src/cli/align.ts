@@ -6,7 +6,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { loadConfig, loadCut, musicOf, videoOf } from '../config';
+import { loadConfig, loadCut, musicFor, videoOf } from '../config';
 import { OUT, PYTHON, VOICE_DIR } from '../paths.mjs';
 import { planCut } from '../video/plan';
 import { fit, lineSlots, mapBySilence, mapByWords, snapToSpeech, voicedCues, type Span } from '../video/placement';
@@ -20,7 +20,6 @@ const args = process.argv.slice(2);
 const [id, recording] = args.filter((a) => !a.startsWith('--'));
 if (!id || !recording) throw new Error('Usage: showpilot align <id> <your recording>');
 const config = await loadConfig();
-const music = musicOf(config);
 const cut = await loadCut(id);
 if (!cut.silent) throw new Error(`${id} is narrated by the AI voice; make it silent: true to put your own voice on it`);
 const dir = path.join(OUT, cut.id);
@@ -29,7 +28,8 @@ if (!existsSync(video)) throw new Error(`Render it first: showpilot render ${cut
 const take = path.resolve(recording);
 if (!existsSync(take)) throw new Error(`No such recording: ${take}`);
 
-const plan = planCut(cut, config.brand, videoOf(config, cut).layout);
+const plan = planCut(cut, config.brand, videoOf(config, cut).layout, videoOf(config, cut).style);
+const music = musicFor(config, cut, plan.frames / plan.fps);
 const slots = lineSlots(cut, plan);
 
 /** Speech in the take: everything that isn't silence (ffmpeg silencedetect). */

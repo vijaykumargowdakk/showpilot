@@ -127,9 +127,11 @@ export type Cut = {
   layout?: Layout;
   /** This video's size, instead of the config's `size`. */
   size?: '1080p' | '4k';
+  /** This video's style, instead of the config's `style` ('launch' by default, or 'classic'). */
+  style?: 'launch' | 'classic';
   /** The music's tempo, for cuts timed to it: beats and scenes are sized in musical beats (`beats`, `fit`). */
   tempo?: { bpm: number };
-  /** Sound effects: whooshes on transitions, impacts on punched words, clicks on clicks. */
+  /** Sound effects: whooshes on transitions, impacts on punched words, clicks on clicks. On in the launch style. */
   sfx?: boolean;
 };
 

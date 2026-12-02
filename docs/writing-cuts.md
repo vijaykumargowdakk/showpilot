@@ -121,8 +121,10 @@ scene('Hello', 'kinetic', [beat({ say: 'Meet *Taskly*.' })], {
 
 ## Launch-style videos: cut to music
 
-Launch videos are usually cut to a track rather than paced by a narrator. Give the cut the track's tempo, and lengths
-are counted in musical beats, so every chapter starts on the beat:
+This is Showpilot's default style (`style: 'launch'`, see [configuration](configuration.md#style)): any cut gets music,
+transitions, tilted 3D shots and sound effects. To go all the way, cut it to the music rather than pacing it by a
+narrator. Give the cut the music's tempo (120 BPM for the built-in music), and lengths are counted in musical beats, so
+every chapter starts on the beat:
 
 ```ts
 export default cut({

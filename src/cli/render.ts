@@ -10,7 +10,7 @@ import { renderMedia, renderStill, selectComposition } from '@remotion/renderer'
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { loadConfig, loadCut, musicOf, videoOf } from '../config';
+import { loadConfig, loadCut, musicFor, videoOf } from '../config';
 import { OUT } from '../paths.mjs';
 import { narrationSpans } from '../video/music';
 import { planCut, writePlan } from '../video/plan';
@@ -26,9 +26,11 @@ const config = await loadConfig();
 const cut = await loadCut(args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--still'));
 const clean = flag('--clean') || !!cut.silent;
 const brand = brandFor(config);
-const music = flag('--clean') ? undefined : musicOf(config);
-console.log(`planned ${path.relative(OUT, writePlan(cut, brand, videoOf(config, cut).layout))}`);
-const plan = planCut(cut, brand, videoOf(config, cut).layout);
+const { layout, style } = videoOf(config, cut);
+console.log(`planned ${path.relative(OUT, writePlan(cut, brand, layout, undefined, style))}`);
+const plan = planCut(cut, brand, layout, style);
+// The project's music, or in the launch style the built-in track, made to the video's length.
+const music = flag('--clean') ? undefined : musicFor(config, cut, plan.frames / plan.fps);
 const sfx = plan.chapters.some((c) => c.sfx?.length);
 
 // 4K wants a recording made at twice the density; a 1080p recording rendered at 4K is only scaled up.
@@ -89,7 +91,7 @@ await withBundle(cut.id, async (serveUrl) => {
   // A silent cut's sound effects are kept on their own too, so `dub` and `align` can lay them back in under the voice.
   if (cut.silent && sfx) spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', rendered, '-vn', '-c:a', 'pcm_s16le', path.join(OUT, cut.id, `${cut.id}-sfx.wav`)], { stdio: 'inherit' });
   if (music) {
-    console.log(`mixing in ${path.basename(music.file)}`);
+    console.log(`mixing in ${music.builtIn ? 'the built-in music (set music in the config for your own, or music: false)' : path.basename(music.file)}`);
     addMusic(rendered, music, plan.frames / plan.fps, narrationSpans(plan), !clean || sfx, output);
     rmSync(rendered);
   }

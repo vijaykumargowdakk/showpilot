@@ -13,6 +13,7 @@ const brief: Brief = {
   narration: 'ai',
   author: 'assistant',
   layout: 'landscape',
+  style: 'launch',
   goals: '- Adding a task in one keystroke\n- The progress bar',
 };
 
@@ -28,6 +29,9 @@ describe('briefs', () => {
     const old = writeBrief(brief).replace('layout: landscape\n', '');
     expect(old).not.toContain('layout:');
     expect(readBrief(old).layout).toBe('landscape');
+    expect(readBrief(writeBrief(brief).replace('style: launch\n', '')).style).toBe('launch');
+    const classic = { ...brief, style: 'classic' as const };
+    expect(readBrief(writeBrief(classic))).toEqual(classic);
     expect(() => readBrief(writeBrief(brief).replace('layout: landscape', 'layout: tall'))).toThrow(/layout must be one of/);
   });
 

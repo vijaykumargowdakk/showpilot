@@ -24,11 +24,18 @@ describe('configProblems', () => {
   });
 
   it("takes a cut's layout and size over the config's", () => {
-    expect(videoOf({})).toEqual({ layout: 'landscape', size: '1080p' });
-    expect(videoOf({ layout: 'vertical-desktop', size: '4k' })).toEqual({ layout: 'vertical-desktop', size: '4k' });
-    expect(videoOf({ layout: 'vertical-desktop', size: '4k' }, { layout: 'landscape' })).toEqual({ layout: 'landscape', size: '4k' });
-    expect(videoOf({}, { layout: 'vertical-phone', size: '4k' })).toEqual({ layout: 'vertical-phone', size: '4k' });
+    expect(videoOf({})).toEqual({ layout: 'landscape', size: '1080p', style: 'launch' });
+    expect(videoOf({ layout: 'vertical-desktop', size: '4k' })).toMatchObject({ layout: 'vertical-desktop', size: '4k' });
+    expect(videoOf({ layout: 'vertical-desktop', size: '4k' }, { layout: 'landscape' })).toMatchObject({ layout: 'landscape', size: '4k' });
+    expect(videoOf({}, { layout: 'vertical-phone', size: '4k' })).toMatchObject({ layout: 'vertical-phone', size: '4k' });
+    expect(videoOf({ style: 'classic' }).style).toBe('classic');
+    expect(videoOf({ style: 'classic' }, { style: 'launch' }).style).toBe('launch');
+    expect(videoProblems({ style: 'fancy' })[0]).toMatch(/^style: 'fancy' isn't a style/);
     expect(videoProblems({ layout: 'vertical' })).toHaveLength(1);
+  });
+
+  it('takes music: false (no music at all)', () => {
+    expect(problems({ music: false })).toEqual([]);
   });
 
   it('lists every problem at once', () => {

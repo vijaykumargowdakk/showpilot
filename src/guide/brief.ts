@@ -37,6 +37,8 @@ export type Brief = {
   author: Author;
   /** The video's shape: landscape (YouTube, a website), or vertical for Shorts, Reels and TikTok. */
   layout: Layout;
+  /** launch: music, motion and sound effects (the default); classic: calm and narration-paced. */
+  style: 'launch' | 'classic';
   /** Free text: what the video should show and the one thing viewers should remember. */
   goals: string;
   /** Where the app's code is, when the videos live outside it (a path relative to the videos folder, or absolute). */
@@ -74,7 +76,8 @@ length: ${b.length}
 tone: ${b.tone}
 narration: ${b.narration}
 author: ${b.author}
-layout: ${b.layout}${b.source ? `\nsource: ${b.source}` : ''}
+layout: ${b.layout}
+style: ${b.style}${b.source ? `\nsource: ${b.source}` : ''}
 ---
 
 # ${b.title}
@@ -82,6 +85,7 @@ layout: ${b.layout}${b.source ? `\nsource: ${b.source}` : ''}
 ${/^[aeiou]/.test(b.purpose) ? 'An' : 'A'} ${b.purpose} video for ${b.audience}, about ${formatLength(b.length)} long, in ${/^[aeiou]/.test(b.tone) ? 'an' : 'a'} ${b.tone} tone.
 ${{ ai: 'Narrated by the AI voice in showpilot.config.ts.', own: 'Narrated by me: render it silent, then I record myself reading the script (`showpilot align`).', silent: 'Silent, with subtitles.' }[b.narration]}
 ${LAYOUT_SENTENCES[b.layout]}
+${b.style === 'launch' ? 'Launch style: cut to music, with motion scenes, transitions and sound effects (the default).' : "Classic style: calm and paced by the narration (`style: 'classic'` in the cut)."}
 ${{ assistant: 'The script is written by my AI coding assistant (see AGENTS.md or the Showpilot skill).', self: `I write the script in cuts/${b.id}.script.md.`, dictate: `I dictate the script (\`showpilot dictate ${b.id}\`).` }[b.author]}
 
 ## What it should show
@@ -114,6 +118,7 @@ export function readBrief(text: string): Brief {
     narration: pick(fields.narration ?? 'ai', NARRATIONS, 'narration'),
     author: pick(fields.author ?? 'assistant', AUTHORS, 'author'),
     layout: pick(fields.layout ?? 'landscape', LAYOUTS, 'layout'),
+    style: pick(fields.style ?? 'launch', ['launch', 'classic'] as const, 'style'),
     goals,
     ...(fields.source ? { source: fields.source } : {}),
   };

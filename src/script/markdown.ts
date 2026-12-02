@@ -66,7 +66,7 @@ export function parseScript(md: string): Script {
 /** The key an action is stored under: the note itself (several notes on one line are joined). */
 export const actionKey = (line: ScriptLine) => line.notes.join(' · ');
 
-export function cutSource(id: string, s: Script, opts: { silent: boolean; chapterTitles: boolean; layout?: Layout }): string {
+export function cutSource(id: string, s: Script, opts: { silent: boolean; chapterTitles: boolean; layout?: Layout; style?: 'launch' | 'classic' }): string {
   const q = (t: string) => JSON.stringify(t);
   const beatSource = (c: ScriptChapter, l: ScriptLine) => {
     if (c.kind === 'scene' || !l.notes.length) return `beat({ say: ${q(l.say)}${c.kind === 'scene' ? '' : ", camera: 'wide'"} })`;
@@ -91,7 +91,7 @@ export default cut({
   id: ${q(id)},
   title: ${q(s.title)},
   silent: ${opts.silent},
-  chapterTitles: ${opts.chapterTitles},${opts.layout && opts.layout !== 'landscape' ? `\n  layout: ${q(opts.layout)},` : ''}
+  chapterTitles: ${opts.chapterTitles},${opts.layout && opts.layout !== 'landscape' ? `\n  layout: ${q(opts.layout)},` : ''}${opts.style === 'classic' ? `\n  style: "classic",` : ''}
   chapters: [
 ${chapters.join('\n')}
   ],
