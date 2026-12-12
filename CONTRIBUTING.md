@@ -26,6 +26,10 @@ PR picks up an unrelated lockfile diff. `npm install <package>` is only for addi
 (`npx npm@11 install <package>`): npm 10.9 crashes while resolving this project's dependencies.
 
 Try changes on the example: `node bin/showpilot.mjs record tour --project examples/hello`, then `render`.
+
+`npm run e2e` records `examples/hello`'s `scenes` cut (one of every scene kind and a recorded chapter), renders a
+still of each chapter and the whole video, and fails on a blank frame or a wrong length. CI runs it on Linux; run it
+before pushing changes to the recorder, the scenes or the render (it needs ffmpeg and `setup-browser`).
 Set `SHOWPILOT_HOME` if you want the browser and caches somewhere other than `~/.showpilot`.
 
 ### Layout
