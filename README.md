@@ -78,7 +78,8 @@ if Showpilot films it from a dev server.
 | *The narrator says our name wrong: it's "Taskly", like "task-lee".* | It adds the pronunciation and narrates those lines again. |
 
 Prefer to do it yourself? `npx showpilot` opens a menu, and `npx showpilot make launch` runs every step (check,
-narrate, record, render) in one go. If something fails, you get a plain sentence saying what to do, and
+narrate, record, render) in one go, and makes the narrated version too when the script has spoken lines
+(`--music-only` skips it). If something fails, you get a plain sentence saying what to do, and
 `npx showpilot doctor` checks your setup.
 
 > **Versions.** `npx showpilot` installs the latest release, **0.3.0**. Background music, `showpilot studio`, 4K and

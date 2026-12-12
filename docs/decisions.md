@@ -173,3 +173,10 @@ with a riser every 32 s, an outro on the end), so nothing ships or needs licensi
 cutting (`tempo`) stays opt-in per cut, since it needs every scene sized in beats; the assistant guide writes it by
 default. This changes how existing projects render on their next `render`; `style: 'classic'` restores the old look.
 Maintainer's input: asked for this style, its recording and its sound to be the defaults.
+
+**2026-12-12: `make` voices a silent cut after rendering, then dubs it.** Launch-style videos with a narrator are
+silent cuts timed to music, narrated by `dub` from their `speak` lines, so `make` now makes both versions. A narrated
+cut is still voiced before recording, because its takes are paced to the voice; a silent cut is paced by its beats,
+so its voice comes after the render. That also lets `make --from render` finish a run whose takes were recorded and
+checked by hand. Only beats that show a line count as spoken, matching what `dub` narrates. Maintainer's input: asked
+for improvements to be found and made (#63).
