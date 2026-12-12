@@ -45,7 +45,7 @@ const SETUP_BROWSER = [process.execPath, [playwrightCli, 'install', 'chromium']]
 const COMMANDS = {
   start: ['Guided start: sets Showpilot up for your project, or shows a menu if it already is', ts('src/cli/start.ts')],
   new: ['Start a video: asks its purpose, length, tone, narrator and who writes the script', ts('src/cli/new.ts')],
-  make: ['Make a video from start to finish: check, narrate, record, render', ts('src/cli/make.ts')],
+  make: ['Make a video from start to finish: check, narrate, record, render (and the narrated version)', ts('src/cli/make.ts')],
   assistant: ['Install the guide your AI coding assistant uses to write videos (Claude Code skill, AGENTS.md)', ts('src/cli/assistant.ts')],
   script: ['Turn the script you wrote (cuts/<id>.script.md) into a cut', ts('src/cli/script.ts')],
   init: ['Create a minimal project here: showpilot.config.ts, a first cut and .gitignore', js('src/cli/init.mjs')],

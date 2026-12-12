@@ -154,7 +154,7 @@ npx showpilot frames <id> 2:0 2:1 3:0   # look at the screen at the end of those
 npx showpilot render <id> --still 300,1200
 npx showpilot studio <id>       # optional: play the whole cut in the browser before rendering
 npx showpilot render <id>       # out/<id>/<id>.mp4, .srt, script, chapters
-npx showpilot voice <id> && npx showpilot dub <id>   # launch style with a narrator: <id>-voiced.mp4
+npx showpilot make <id>         # or all of it in one go: check, voice, record, render, and the narrated <id>-voiced.mp4
 npx showpilot thumbnail <id>
 ```
 
