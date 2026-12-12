@@ -1,8 +1,8 @@
 // showpilot make <cut>: the whole pipeline in one command, stage by stage (they never run together): check, narrate
 // (AI-narrated cuts), record, render, and the thumbnail if the cut has one. A silent cut with `speak` lines (a
-// launch-style video with a narrator) is also narrated and dubbed, giving a music-only and a narrated video;
-// `--music-only` skips that. Anything that fails stops the run with the stage's own message. `--from record` or
-// `--from render` skips the stages before it.
+// launch-style video with a narrator) is also voiced and dubbed after rendering, giving a music-only and a narrated
+// video; `--music-only` skips that. Anything that fails stops the run with the stage's own message. `--from <stage>`
+// (record, render, voice, dub, ...) skips the stages before it.
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { loadConfig, loadCut } from '../config';

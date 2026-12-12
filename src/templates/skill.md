@@ -154,9 +154,12 @@ npx showpilot frames <id> 2:0 2:1 3:0   # look at the screen at the end of those
 npx showpilot render <id> --still 300,1200
 npx showpilot studio <id>       # optional: play the whole cut in the browser before rendering
 npx showpilot render <id>       # out/<id>/<id>.mp4, .srt, script, chapters
-npx showpilot make <id>         # or all of it in one go: check, voice, record, render, and the narrated <id>-voiced.mp4
+npx showpilot voice <id> && npx showpilot dub <id>   # launch style with a narrator: <id>-voiced.mp4
 npx showpilot thumbnail <id>
 ```
+
+Or all of it in one go: `npx showpilot make <id>` (check, record, render, and for a silent cut with `speak` lines the
+narrated `<id>-voiced.mp4`); after recording and checking the takes yourself, `npx showpilot make <id> --from render`.
 
 - **"actions took … narration is …"** means the line is shorter than its actions: lengthen the line or trim the actions.
 - **A failed locator:** check it against the app's tests or the DOM, and `s.settle()` after animations.

@@ -17,7 +17,8 @@ describe('make', () => {
 
   it('voices and dubs a silent cut with speak lines, so both versions come out', () => {
     const m = makeStages(spoken, { voice: true });
-    expect(m.stages).toEqual(['check', 'voice', 'record', 'render', 'dub', 'thumbnail']);
+    // Paced by its beats, so voiced after rendering, then dubbed.
+    expect(m.stages).toEqual(['check', 'record', 'render', 'voice', 'dub', 'thumbnail']);
     expect(m.dubbed).toBe(true);
   });
 
@@ -28,7 +29,14 @@ describe('make', () => {
     expect(none.noVoice).toBe(true);
   });
 
-  it('starts from a later stage', () => {
+  it('starts from a later stage: --from render finishes a run with the narrated version', () => {
+    expect(makeStages(spoken, { voice: true, from: 'render' }).stages).toEqual(['render', 'voice', 'dub', 'thumbnail']);
     expect(makeStages(spoken, { voice: true, from: 'dub' }).stages).toEqual(['dub', 'thumbnail']);
+    expect(makeStages(narrated, { voice: true, from: 'record' }).stages).toEqual(['record', 'render']);
+  });
+
+  it('only counts speak lines on beats that show a line', () => {
+    const odd = cut({ ...silent, chapters: [scene('A', 'cta', [beat({ speak: 'Hello.', beats: 2 })])] });
+    expect(makeStages(odd, { voice: true }).dubbed).toBe(false);
   });
 });
