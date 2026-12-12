@@ -45,8 +45,9 @@ The guide has it:
    Showpilot's own showcase: cut to the music, with a hook (a terminal or punched words), feature cards, the real app
    as tilted 3D shots, and a closing card; narration only on the lines that explain, so you get a music-only and a
    narrated version. Ask for "the classic style" for a calm, narration-paced video.
-5. **Make it:** `check`, `record`, `frames` (it looks at the takes), `render --still`, then `make` (which also voices
-   and dubs the narrated version). It fixes anything that runs long.
+5. **Make it:** `check`, `record`, `frames` (it looks at the takes) and `render --still`, then `make --from render`,
+   which renders the video and, for a silent cut with spoken lines, voices and dubs the narrated version. It fixes
+   anything that runs long.
 
 If you wrote or dictated the words yourself (`author: self` or `dictate` in the brief), the assistant keeps them as
 they are and only fills in the on-screen actions in `cuts/<id>.actions.ts`.

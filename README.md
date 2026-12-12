@@ -193,7 +193,7 @@ import { beat, chapter, cut, scene } from 'showpilot';
 export default cut({
   id: 'launch',
   title: 'Taskly: launch',
-  silent: true,               // music and words on screen; `speak` lines add a narrated version
+  silent: true,               // music and words on screen; `make` also voices the `speak` lines as a second version
   tempo: { bpm: 120 },
   chapters: [
     scene('Hook', 'punch', [
