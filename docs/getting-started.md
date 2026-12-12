@@ -51,6 +51,13 @@ npx showpilot record tour     # one take per chapter (--chapter 3 re-shoots one,
 npx showpilot render tour     # out/tour/tour.mp4, tour.srt, tour-script.md, chapters.txt
 ```
 
+Or all of it in one go: `npx showpilot make tour`, which also makes the narrated version when the script has spoken
+lines.
+
+Videos come in the **launch style** by default: music (Showpilot's built-in track, or yours), sound effects,
+transitions, and the app as tilted 3D shots. For a calm, narration-paced video, set `style: 'classic'` in
+`showpilot.config.ts` (see [configuration](configuration.md#style)).
+
 Check a layout before a long render with `npx showpilot render tour --still 120,900` (frame numbers at 60 fps).
 
 To watch the whole cut before rendering, `npx showpilot studio tour` opens it in
