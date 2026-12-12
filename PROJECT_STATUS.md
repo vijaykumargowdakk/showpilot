@@ -1,6 +1,6 @@
 # Showpilot: project status
 
-*Last updated 2026-12-01.*
+*Last updated 2026-12-12.*
 
 ## Read first
 - This file for status
@@ -11,7 +11,9 @@
 0.3.0 is the latest release on npm (`npx showpilot` sets a project up; guided videos are saved outside the code
 repository). Releases publish from CI: publishing a GitHub release runs `publish.yml`, which uses npm **Trusted
 Publishing** (no token). 0.3.0 went out that way and carries provenance on npm. `docs/RELEASING.md` has the steps.
-Next are the roadmap issues below.
+Everything since 0.3.0 (the launch style as the default, built-in music, motion scenes, vertical video, 4K, `studio`,
+narrated and music-only versions from one cut) is on `main` but unreleased: a 0.4.0 release is waiting on the owner.
+CI now also records and renders a real video on Linux (`npm run e2e`, the `scenes` cut in `examples/hello`).
 
 ## Dev loop
 ```sh
@@ -35,6 +37,7 @@ node bin/showpilot.mjs record tour --project examples/hello   # then: render tou
 | M5 | Roadmap | Video sizes (#2, done: `size: '4k'`, `layout: 'vertical-phone'`, `layout: 'vertical-desktop'`), background music (#3, done: `music` in the config), macOS testing (#4), `studio` live preview (#5, done: `showpilot studio`) | Each issue closed |
 | M6 | Polish after M5 | Config values checked (#43, done), a layout per video and a shape question in `showpilot new` (#44, done), vertical thumbnails (#45, done) | Each issue closed |
 | M7 | Launch-style videos | Cuts timed to music, motion scenes, transitions, sound effects, and the showcase remade with them (#58, done), then the launch style as the default (#60, done) | Done |
+| M8 | Improvement round | `make` makes the narrated version too (#63), CI renders frames end to end (#64), docs on the launch default (#65), `check` warns about crowded beats (#66) | Done |
 
 ## Known issues
 - Node 20 reached end of life in April 2026, but CI and `engines` still include it, which keeps the test tools on
@@ -46,6 +49,8 @@ node bin/showpilot.mjs record tour --project examples/hello   # then: render tou
   have.
 
 ## Action items for the owner
+- Decide on a 0.4.0 release (asked in the Needs You inbox); publishing it (`gh release create v0.4.0`) is yours.
+- Dependabot's grouped security PR #62 (terser, a patch update, CI green) waits for your go-ahead.
 - Hide the `0.0.0-stage` version: `npm deprecate showpilot@0.0.0-stage "Not a release"` (needs your npm login).
 - macOS testing (#4) needs an Apple Silicon machine.
 - Try `showpilot dictate --record` with your microphone.
