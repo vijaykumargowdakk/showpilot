@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { beatCaptions, cleanText, estimateCaptions, srtTime, toSrt, wrapCue } from './subtitles';
+import { beatCaptions, beatsNeeded, cleanText, estimateCaptions, srtTime, toSrt, wrapCue } from './subtitles';
 
 describe('captions on the beat', () => {
+  it('knows how many beats a line needs so its last word stays up', () => {
+    expect(beatsNeeded('Free.')).toBe(1);
+    expect(beatsNeeded('This video *made* itself.')).toBe(3);
+    expect(beatsNeeded('Free. | Open')).toBe(2);
+    expect(beatsNeeded('one two three four five six seven eight nine')).toBe(5);
+    expect(beatsNeeded('')).toBe(0);
+  });
+
   it('puts words a beat apart when there is room, as one phrase', () => {
     const c = beatCaptions('This video *made* itself.', 2, 0.5);
     expect(c.map((x) => [x.w, x.start])).toEqual([['This', 0], ['video', 0.5], ['made', 1], ['itself.', 1.5]]);

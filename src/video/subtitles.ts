@@ -47,6 +47,17 @@ export function estimateCaptions(say: string, duration: number): Caption[] {
 }
 
 /**
+ * How many musical beats a line needs in a cut timed to music, so its last word stays up for at least a beat: its
+ * words half a beat apart (a `|` adds half a beat), then a beat.
+ */
+export function beatsNeeded(say: string): number {
+  const tokens = say.replace(/<\/?\w+>/g, '').replace(/\*([^*]+)\*/g, '$1').replace(/\|+/g, ' | ').split(/\s+/).filter(Boolean);
+  const words = tokens.filter((t) => t !== '|').length;
+  const gaps = tokens.length - words;
+  return words ? Math.ceil((words - 1 + gaps) / 2 + 1) : 0;
+}
+
+/**
  * Word timings for a line in a cut timed to music: the words land on the half-beat grid, a beat apart when there is
  * room, half a beat when the line is long, and a `|` leaves an extra half beat. The line is one phrase.
  */
