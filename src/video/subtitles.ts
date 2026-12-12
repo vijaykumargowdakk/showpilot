@@ -47,21 +47,51 @@ export function estimateCaptions(say: string, duration: number): Caption[] {
 }
 
 /**
+ * A line's words and pauses for a cut timed to music: `|` is a pause of half a beat, `||` and `[pause N]` a whole beat,
+ * and the other delivery marks are dropped.
+ */
+function beatTokens(say: string): string[] {
+  return say
+    .replace(/<\/?\w+>/g, '')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/\[pause [\d.]+\]/g, ' || ')
+    .replace(/\|\|/g, ' || ')
+    .replace(/(?<!\|)\|(?!\|)/g, ' | ')
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+/** A pause's length in half beats (0 for a word). */
+const pauseHalves = (t: string) => (t === '|' ? 1 : t === '||' ? 2 : 0);
+
+/**
+ * How many musical beats a line needs in a cut timed to music, so its last word stays up for at least a beat: its
+ * words half a beat apart, its pauses, then a beat.
+ */
+export function beatsNeeded(say: string): number {
+  const tokens = beatTokens(say);
+  const words = tokens.filter((t) => !pauseHalves(t)).length;
+  if (!words) return 0;
+  return (words - 1 + tokens.reduce((n, t) => n + pauseHalves(t), 0)) / 2 + 1;
+}
+
+/**
  * Word timings for a line in a cut timed to music: the words land on the half-beat grid, a beat apart when there is
- * room, half a beat when the line is long, and a `|` leaves an extra half beat. The line is one phrase.
+ * room, half a beat when the line is long, and pauses add their length (`|` half a beat, `||` a beat). The line is
+ * one phrase.
  */
 export function beatCaptions(say: string, duration: number, beat: number): Caption[] {
   const half = beat / 2;
-  const tokens = say.replace(/<\/?\w+>/g, '').replace(/\*([^*]+)\*/g, '$1').replace(/\|+/g, ' | ').split(/\s+/).filter(Boolean);
-  const words = tokens.filter((t) => t !== '|').length;
-  const gaps = tokens.filter((t) => t === '|').length;
+  const tokens = beatTokens(say);
+  const words = tokens.filter((t) => !pauseHalves(t)).length;
+  const pauses = tokens.reduce((n, t) => n + pauseHalves(t), 0) * half;
   // A step of a beat when the last word still lands a beat before the line ends, else half a beat.
-  const step = (words - 1 + gaps * 0.5) * beat <= duration - beat ? beat : half;
+  const step = (words - 1) * beat + pauses <= duration - beat ? beat : half;
   const out: Caption[] = [];
   let t = 0;
   for (const tok of tokens) {
-    if (tok === '|') {
-      t += half;
+    if (pauseHalves(tok)) {
+      t += pauseHalves(tok) * half;
       continue;
     }
     if (out.length) t += step;

@@ -6,6 +6,7 @@ import { loadConfig, loadCut, musicOf, videoOf } from '../config';
 import { formatLength, readBrief } from '../guide/brief';
 import { PROJECT } from '../paths.mjs';
 import { geometryFor } from '../video/geometry';
+import { beatsNeeded, cleanText } from '../video/subtitles';
 import { THEME_BPM } from '../video/theme';
 import { beatLength, beatSeconds, chapterBeats, lineSeconds, narratedLines } from '../recorder/script';
 
@@ -42,6 +43,12 @@ cut.chapters.forEach((c, i) => {
   if ((c.scene === 'terminal' || c.scene === 'code') && !c.props?.lines?.length) problems.push(`chapter ${i + 1}: a ${c.scene} scene needs props.lines`);
   if (c.scene === 'formats' && (!c.broll || !c.props?.formats?.length)) problems.push(`chapter ${i + 1}: a formats scene needs a broll and props.formats`);
   if (cut.tempo && c.kind === 'scene' && c.beats.some((b) => !b.beats)) problems.push(`chapter ${i + 1}: in a cut with a tempo, give every scene beat a length in beats (beats: 4)`);
+  // A line with more words than its beats can show piles its last words up at the end, where they flash by.
+  if (cut.tempo && c.kind === 'scene')
+    c.beats.forEach((b, j) => {
+      const need = b.say && b.beats ? beatsNeeded(b.say) : 0;
+      if (need > b.beats!) console.log(`      ~ beat ${j + 1} ("${cleanText(b.say!).slice(0, 40)}") has more words than ${b.beats} beats can show; give it beats: ${need}, or fewer words`);
+    });
   if (cut.tempo && c.kind !== 'scene' && !chapterBeats(c)) console.log(`      ~ its length comes from the recording, rounded up to whole beats; give it fit: <beats> (or beats on every beat) to set it`);
   if (!cut.tempo && (c.fit || c.beats.some((b) => b.beats))) problems.push(`chapter ${i + 1}: beats and fit are counted in musical beats; set tempo: { bpm } on the cut`);
 });
