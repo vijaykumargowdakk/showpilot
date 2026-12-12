@@ -186,30 +186,41 @@ node bin/showpilot.mjs render tour --project examples/hello
 ## A script, briefly
 
 ```ts
-// cuts/tour.ts
+// cuts/launch.ts: a launch-style cut, timed to the music (120 BPM, the built-in track's tempo)
 import { beat, chapter, cut, scene } from 'showpilot';
 
 export default cut({
-  id: 'tour',
-  title: 'Taskly: a quick tour',
+  id: 'launch',
+  title: 'Taskly: launch',
+  silent: true,               // music and words on screen; `speak` lines add a narrated version
+  tempo: { bpm: 120 },
   chapters: [
-    scene('Hello', 'kinetic', [beat({ say: 'Meet *Taskly*. | Your to-dos, | finally under control.' })]),
-    chapter('Adding tasks', [
-      beat({
-        say: 'Type what needs doing, | and press Enter.',
-        do: async (s) => {
-          await s.type(s.page.getByLabel('New task'), 'Record the launch video');
-          await s.press('Enter');
-        },
-      }),
-    ]),
-    scene('Thanks', 'cta', [beat({ say: 'Thanks for watching!' })]),
+    scene('Hook', 'punch', [
+      beat({ say: 'Your to-dos. *Done.*', speak: 'Meet Taskly. Your to-dos, finally done.', beats: 4 }),
+      beat({ say: 'No more *lists.*', speak: false, beats: 4 }),
+    ], { props: { strike: ['lists'] } }),
+    {
+      ...chapter('Adding tasks', [
+        beat({
+          beats: 6,
+          do: async (s) => {
+            await s.type(s.page.getByLabel('New task'), 'Record the launch video');
+            await s.press('Enter');
+          },
+        }),
+      ]),
+      fit: 8,                 // this chapter lasts 8 beats
+    },
+    scene('Taskly', 'cta', [beat({ beats: 8 })], { props: { command: 'npm create taskly' } }),
   ],
 });
 ```
 
-Each **beat** is a line of narration and the actions shown while it is spoken; the recorder holds each beat for as
-long as its line takes. `|` is a breath, `||` a beat, `*word*` stresses a word, `<up>…</up>` lifts the delivery.
+A **cut** is chapters of **beats**. A scene is drawn (`punch` slams words in on the beat, with `strike` crossing them
+out); a chapter records the real app doing what its beats' `do` say, shown as a tilted 3D shot with its title as a
+headline. `beats` and `fit` size everything in musical beats, so every cut lands on the music. `showpilot make launch`
+renders the music-only video and, from the `speak` lines, the narrated one. Prefer a calm, narration-paced video?
+`style: 'classic'`, and each beat lasts as long as its line is spoken: see [writing cuts](docs/writing-cuts.md).
 
 ## Documentation
 

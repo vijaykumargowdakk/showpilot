@@ -34,16 +34,19 @@ or, after `showpilot new`:
 
 The guide has it:
 
-1. **Agree the brief.** Read `cuts/<id>.brief.md`, or ask you about purpose, audience, length, tone, narration and
-   voice if there isn't one, and save your answers with `showpilot new … --yes`.
+1. **Agree the brief.** Read `cuts/<id>.brief.md`, or ask you about purpose, audience, length, tone, narration, shape,
+   style and voice if there isn't one, and save your answers with `showpilot new … --yes`.
 2. **Learn the app,** taking selectors from its e2e tests and setting `app.url` or `app.serve`, `app.ready` and
    `app.storage`.
 3. **Shape the video** for its length (a teaser is a hook, two or three moments and a call to action; a deep dive is
    silent with chapter titles), and **write the lines** in your tone, for the ear, with delivery marks, fitted to the
    target length (about 2.6 words a second narrated, 2.2 silent).
-4. **Write `cuts/<id>.ts`,** with facts only from the code and README.
-5. **Make it:** `check`, `voice`, `record`, `frames` (it looks at the takes), `render --still`, then `render`. It fixes
-   anything that runs long.
+4. **Write `cuts/<id>.ts`,** with facts only from the code and README. By default in the **launch style**, like
+   Showpilot's own showcase: cut to the music, with a hook (a terminal or punched words), feature cards, the real app
+   as tilted 3D shots, and a closing card; narration only on the lines that explain, so you get a music-only and a
+   narrated version. Ask for "the classic style" for a calm, narration-paced video.
+5. **Make it:** `check`, `record`, `frames` (it looks at the takes), `render --still`, then `make` (which also voices
+   and dubs the narrated version). It fixes anything that runs long.
 
 If you wrote or dictated the words yourself (`author: self` or `dictate` in the brief), the assistant keeps them as
 they are and only fills in the on-screen actions in `cuts/<id>.actions.ts`.
