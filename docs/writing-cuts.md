@@ -146,7 +146,8 @@ export default cut({
 ```
 
 - **`beats`** on a beat sets how long it lasts, in musical beats (at 120 BPM a beat is half a second). Every scene
-  beat needs one. Words land on the beat: a beat apart when there is room, half a beat when the line is long.
+  beat needs one. Words land on the beat: a beat apart when there is room, half a beat when the line is long; `|` waits half a
+  beat, `||` (or `[pause N]`) a whole beat.
 - **`fit`** on a recorded chapter sets its length in beats; the take plays a little faster or slower to fit. Without
   it, a recorded chapter lasts its beats added up (when every beat has `beats`), or its take rounded up to whole
   beats, so the next chapter still starts on the beat.

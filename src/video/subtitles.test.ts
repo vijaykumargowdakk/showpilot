@@ -4,8 +4,12 @@ import { beatCaptions, beatsNeeded, cleanText, estimateCaptions, srtTime, toSrt,
 describe('captions on the beat', () => {
   it('knows how many beats a line needs so its last word stays up', () => {
     expect(beatsNeeded('Free.')).toBe(1);
-    expect(beatsNeeded('This video *made* itself.')).toBe(3);
+    expect(beatsNeeded('one two')).toBe(1.5);
+    expect(beatsNeeded('This video *made* itself.')).toBe(2.5);
     expect(beatsNeeded('Free. | Open')).toBe(2);
+    expect(beatsNeeded('one || two')).toBe(2.5);
+    // [pause N] is a pause, not words.
+    expect(beatsNeeded('A [pause 1.2] B')).toBe(2.5);
     expect(beatsNeeded('one two three four five six seven eight nine')).toBe(5);
     expect(beatsNeeded('')).toBe(0);
   });
@@ -20,6 +24,9 @@ describe('captions on the beat', () => {
   it('uses half beats for a long line, and | adds a half beat', () => {
     expect(beatCaptions('No screen recorder at all here', 1.5, 0.5).map((x) => x.start)).toEqual([0, 0.25, 0.5, 0.75, 1, 1.25]);
     expect(beatCaptions('Free. | Open', 2, 0.5).map((x) => x.start)).toEqual([0, 0.75]);
+    // A || or [pause N] waits a whole beat, and never shows up as a word.
+    expect(beatCaptions('Free. || Open', 2, 0.5).map((x) => [x.w, x.start])).toEqual([['Free.', 0], ['Open', 1]]);
+    expect(beatCaptions('A [pause 1.2] B', 2, 0.5).map((x) => x.w)).toEqual(['A', 'B']);
   });
 });
 
