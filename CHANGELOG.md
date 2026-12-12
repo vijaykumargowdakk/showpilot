@@ -5,6 +5,7 @@ project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- `examples/hello` has a `scenes` cut: one of every scene kind and a recorded chapter, timed to the music, as a reference for writing launch-style cuts. CI now records and renders it end to end on every change (`npm run e2e`).
 - `showpilot check` warns when a line in a music-timed cut has more words than its beats can show, so its last words would flash by, and says how many beats it needs.
 - Fixed: in a music-timed cut, `[pause N]` showed up on screen as words, and `||` paused only half a beat; both now wait a whole beat, and `|` half a beat.
 - `showpilot make` also makes the narrated version of a launch-style video: for a silent cut with `speak` lines, it voices and dubs them after rendering, so `<cut>.mp4` (music only) and `<cut>-voiced.mp4` (narrated) both come out. `--music-only` skips that; `--from render` finishes a run whose takes you've already recorded and checked.

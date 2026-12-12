@@ -24,3 +24,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run ci
+
+  # Records the example app and renders every scene kind and the whole video: the only job that runs the browser,
+  # Remotion and ffmpeg for real. Linux only, as it is the slowest step (a few minutes).
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+      - run: npx playwright install-deps chromium
+      - run: node bin/showpilot.mjs setup-browser
+      - run: npm run e2e
