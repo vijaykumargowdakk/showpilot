@@ -158,6 +158,9 @@ npx showpilot voice <id> && npx showpilot dub <id>   # launch style with a narra
 npx showpilot thumbnail <id>
 ```
 
+Or all of it in one go: `npx showpilot make <id>` (check, record, render, and for a silent cut with `speak` lines the
+narrated `<id>-voiced.mp4`); after recording and checking the takes yourself, `npx showpilot make <id> --from render`.
+
 - **"actions took … narration is …"** means the line is shorter than its actions: lengthen the line or trim the actions.
 - **A failed locator:** check it against the app's tests or the DOM, and `s.settle()` after animations.
 - **Look at the frames** before rendering the whole video.
